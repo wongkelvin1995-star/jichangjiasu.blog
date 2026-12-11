@@ -1,0 +1,261 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import FaqList from '../../components/FaqList.astro';
+import { airports, airportUrl, AIRPORT_COUNT, DATA_UPDATED, entryPrice, gb, lineShort, topPlan, yuan, type Airport } from '../../lib/airports.ts';
+import { articleLd, faqLd, itemListLd } from '../../lib/seo.ts';
+import { getTopic, topicAirports, topicUrl } from '../../lib/topics.ts';
+import { AFF_REL, SITE } from '../../consts.ts';
+
+const year = DATA_UPDATED.slice(0, 4);
+const title = `VPN 推荐：${AIRPORT_COUNT} 家机场 VPN 参数对比与选择方法（${year}）`;
+const description = `VPN 推荐怎么看才不被排名误导？本页用同一张表对比 ${AIRPORT_COUNT} 家机场 VPN 的月付起价、流量、节点、线路与优惠码，并按预算、流量、线路、客户端等需求给出查找入口，数据于 ${DATA_UPDATED} 核对。`;
+
+const names = (list: Airport[], f: (a: Airport) => string) => list.map((a) => `${a.name}（${f(a)}）`).join('、');
+const cheapest = [...airports].filter((a) => entryPrice(a) !== undefined).sort((a, b) => entryPrice(a)! - entryPrice(b)! || a.rank - b.rank).slice(0, 3);
+const biggest = [...airports].filter((a) => a.maxTrafficGB).sort((a, b) => b.maxTrafficGB! - a.maxTrafficGB! || a.rank - b.rank).slice(0, 3);
+const yearly = [...airports].filter((a) => a.yearlyMini?.yearPrice !== undefined).sort((a, b) => a.yearlyMini!.yearPrice! - b.yearlyMini!.yearPrice! || a.rank - b.rank).slice(0, 3);
+const latency = airports.filter((a) => a.latencyTests.length);
+const otherTests = airports.filter((a) => !a.latencyTests.length && (a.ownerSpeedTests.length || a.brandSpeedTests.length));
+const pending = airports.filter((a) => a.testPending).length;
+
+const t = (slug: string) => {
+  const topic = getTopic(slug)!;
+  return { topic, url: topicUrl(topic), count: topicAirports(topic).length };
+};
+const needs = [
+  { h: '预算优先：先看月付起价', ...t('pianyi-jichang'), body: `资料库里周期套餐月付起价最低的三家是：${names(cheapest, (a) => `${yuan(entryPrice(a))}/月`)}。低价套餐的流量通常只有几十到一百多 GB，适合浏览网页和使用 AI 工具。` },
+  { h: '流量优先：先看最高档流量', ...t('daliuliang-jichang'), body: `最高档每月流量最大的三家是：${names(biggest, (a) => gb(a.maxTrafficGB))}。多数品牌的周期流量按月重置、不结转，买之前先估算真实用量。` },
+  { h: '线路优先：IEPL 专线', ...t('iepl-zhuanxian'), body: 'IEPL 是跨境以太网专线，不经过公共互联网的国际出口，晚高峰的延迟波动通常更小。专题表格保留了各品牌线路类型的原文。' },
+  { h: '线路优先：IPLC 专线', ...t('iplc-zhuanxian'), body: 'IPLC 是点对点的国际专用电路，是资料库里标注最多的线路类型。部分品牌只在年付小包或轻量版上使用 IPLC。' },
+  { h: '用得少：年付小包', ...t('nianfu-xiaobao'), body: `年付价格最低的三家是：${names(yearly, (a) => `${yuan(a.yearlyMini!.yearPrice)}/年`)}。年付小包每月流量多在 40–80 GB，适合用量小而稳定的人。` },
+  { h: '偶尔才用：不限时流量包', ...t('buxianshi-liuliangbao'), body: '一次性购买、流量不过期，用完为止。单价比周期套餐高，但不会因为某个月没用而浪费。' },
+  { h: '习惯用 Clash 或小火箭', ...t('clash-jichang'), body: '资料库收录的品牌都标注可导入 Clash，但多数需要购买后联系客服获取订阅链接，专题里逐家列出了获取方式。' },
+  { h: '主要用 AI 工具', ...t('ai-gongju-jichang'), body: 'AI 工具对带宽要求低，对出口地区要求高。专题整理了各品牌资料中列出的 AI 工具与节点地区。' },
+  { h: '主要看流媒体', ...t('liumeiti-jichang'), body: '看流媒体既要平台认可出口 IP，也要带宽足够。专题整理了各品牌资料中列出的流媒体平台。' },
+  { h: '需要固定独立 IP', ...t('dingzhi-zhuanxian'), body: '跨境电商、独立站和账号运营常用的独享带宽、独立公网 IP 或家宽 IP 方案，价格远高于普通套餐。' },
+];
+
+const faqs = [
+  {
+    q: 'VPN 和机场 VPN 有什么区别？',
+    a: '传统 VPN 通常由一家公司提供自己的客户端和服务器，按月或按年订阅、不限流量；机场 VPN 是中文用户对多节点代理订阅服务的俗称，按流量计费，提供多个地区的节点，可以用官方客户端，也可以把订阅导入 Clash、小火箭等第三方客户端。两者解决的问题相近，计费方式和使用方式不同。',
+  },
+  {
+    q: '为什么这页 VPN 推荐没有排名和评分？',
+    a: '因为排名需要一套对所有品牌、所有网络环境都成立的统一测试，本站目前没有这样的数据：只有少数品牌有实测记录，而且测试时段各不相同。与其给出一个无法验证的名次，不如把价格、流量、线路这些可以核对的参数放进同一张表，由你按自己的需求筛选。',
+  },
+  {
+    q: '第一次购买机场 VPN，应该选月付还是年付？',
+    a: '建议先选月付或最小的套餐，并在晚高峰（20:00–23:00）实际使用几天，确认线路在你的网络环境下表现合适，再考虑季付、年付等长周期。长周期折扣更大，但也意味着把更长时间的风险一次付清。',
+  },
+  {
+    q: '表里的价格是最终价格吗？',
+    a: `不是。表中是资料库 ${DATA_UPDATED} 核对的标价，不含优惠码折扣；品牌方也可能随时调价。实际支付金额以官网结算页显示为准，各品牌优惠码见优惠码汇总页。`,
+  },
+  {
+    q: '使用 VPN 或机场 VPN 需要注意什么？',
+    a: '不同国家和地区对跨境网络服务的规定不同，请先了解并遵守你所在地的法律法规，以及所访问网站和服务的用户协议。本站只整理技术知识与公开资料，不提供法律意见。',
+  },
+];
+---
+
+<Layout
+  title={title}
+  description={description}
+  section="vpn-tuijian"
+  ogType="article"
+  published={SITE.launched}
+  modified={DATA_UPDATED > SITE.launched ? DATA_UPDATED : SITE.launched}
+  crumbs={[{ name: 'VPN 推荐', href: '/vpn-tuijian/' }]}
+  jsonLd={[
+    articleLd({
+      headline: title,
+      description,
+      path: '/vpn-tuijian/',
+      datePublished: SITE.launched,
+      dateModified: DATA_UPDATED > SITE.launched ? DATA_UPDATED : SITE.launched,
+      section: 'VPN 推荐',
+      keywords: ['VPN 推荐', '机场 VPN 推荐', 'VPN 机场推荐', '机场 VPN', 'VPN'],
+    }),
+    itemListLd(
+      `${AIRPORT_COUNT} 家机场 VPN 参数对比`,
+      airports.map((a) => ({ name: a.name, href: airportUrl(a) })),
+    ),
+    faqLd(faqs),
+  ]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">VPN 推荐：{AIRPORT_COUNT} 家机场 VPN 参数对比与选择方法</h1>
+      <ul class="meta">
+        <li><b>数据核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+        <li><b>覆盖</b> {AIRPORT_COUNT} 家机场 VPN</li>
+        <li><b>作者</b> {SITE.editor}</li>
+      </ul>
+      <p class="lead">
+        搜索「VPN 推荐」「机场 VPN 推荐」或「VPN 机场推荐」，看到的多半是一份排名。但没有哪家 VPN
+        对所有人都最好：有人每月只用 20 GB，有人全家共用 800 GB；有人只在晚高峰用，有人需要固定 IP。这一页不排名，而是把
+        {AIRPORT_COUNT} 家机场 VPN 的可核对参数放进同一张表，再按常见需求给出查找入口。
+      </p>
+    </header>
+    <Disclosure />
+
+    <nav class="toc" aria-label="本页目录" style="margin-top:16px">
+      <strong>本页目录</strong>
+      <ol>
+        <li><a href="#fangfa">三步选出适合自己的 VPN</a></li>
+        <li><a href="#duibi">{AIRPORT_COUNT} 家机场 VPN 关键参数对比表</a></li>
+        <li><a href="#xuqiu">按需求查找</a></li>
+        <li><a href="#shice">哪些品牌有实测数据</a></li>
+        <li><a href="#qingdan">付款前的检查清单</a></li>
+        <li><a href="#faq">VPN 推荐常见问题</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <section id="fangfa">
+        <h2>三步选出适合自己的 VPN</h2>
+        <ol>
+          <li>
+            <strong>先估算每月流量。</strong>浏览网页、即时通讯和 AI 工具，一个月通常用不到 20 GB；每天看一小时 1080p
+            视频大约 60–90 GB；多人共用或经常看 4K，需要几百 GB。估算方法见<a href="/xuangou/liuliang-taocan-zenme-xuan/">每月需要多少流量</a>。
+          </li>
+          <li>
+            <strong>再看主要使用时段。</strong>主要在晚上 8 点到 11 点使用的人，线路类型比价格更重要，可以优先看
+            <a href="/zhuanti/iepl-zhuanxian/">IEPL</a> 或 <a href="/zhuanti/iplc-zhuanxian/">IPLC</a> 专线；主要在白天使用的人，选择面更宽。原因见<a href="/vpn-zhishi/wangaofeng-biansu/">晚高峰为什么变慢</a>。
+          </li>
+          <li>
+            <strong>最后用月付验证。</strong>任何表格和测速都替代不了你自己网络环境下的实际体验。先买月付或最小套餐，用满意了再换长周期。
+          </li>
+        </ol>
+      </section>
+
+      <section id="duibi">
+        <h2>{AIRPORT_COUNT} 家机场 VPN 关键参数对比表</h2>
+        <p>
+          表中数据全部取自本站<a href="/jichang/">机场 VPN 品牌库</a>，{DATA_UPDATED} 核对。「月付起价」指常规周期套餐中最低的月付价格，不含限时、试用类小包，下方小字是这一档的每月流量；「最高档流量」下方是该档的月付标价。表格按资料库收录顺序排列，不代表排名。点击品牌名可查看完整资料，品牌名下方的「官网」是该品牌官网的推广链接。
+        </p>
+        <div class="table-wrap">
+          <table class="cmp-table">
+            <caption>{AIRPORT_COUNT} 家机场 VPN 关键参数（标价为人民币，未计优惠码）</caption>
+            <thead>
+              <tr>
+                <th scope="col">品牌 / 官网</th>
+                <th scope="col">月付起价</th>
+                <th scope="col">最高档流量</th>
+                <th scope="col">年付小包</th>
+                <th scope="col">线路与节点</th>
+                <th scope="col">优惠码</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                airports.map((a) => {
+                  const mini = a.yearlyMini?.yearPrice !== undefined ? a.yearlyMini : undefined;
+                  const topPrice = topPlan(a)?.prices['月付'];
+                  return (
+                    <tr>
+                      <th scope="row">
+                        <a class="cmp-name" href={airportUrl(a)}>{a.name}</a>
+                        <a class="btn small ghost cmp-aff" href={a.affUrl} rel={AFF_REL} target="_blank" aria-label={`前往${a.name}官网（推广链接）`}>
+                          官网 <span class="tag aff">推广</span>
+                        </a>
+                      </th>
+                      <td class="num">
+                        <b>{yuan(entryPrice(a))}</b>/月
+                        <small>入门 {gb(a.entryPlan?.trafficGB)}</small>
+                      </td>
+                      <td class="num">
+                        <b>{gb(a.maxTrafficGB)}</b>/月
+                        {topPrice !== undefined && <small>月付 {yuan(topPrice)}</small>}
+                      </td>
+                      <td class="num">
+                        {mini ? (
+                          <>
+                            <b>{yuan(mini.yearPrice)}</b>/年
+                            {mini.trafficText && <small>{mini.trafficText}</small>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td class="cmp-line">
+                        {lineShort(a)}
+                        <small>{a.nodeCountText ?? '—'} 个节点 · {a.regions.length}{a.regionsOpen ? '+' : ''} 个地区</small>
+                      </td>
+                      <td class="num">
+                        {a.coupon ? (
+                          <>
+                            <code>{a.coupon}</code>
+                            {a.discount && <small>{a.discount.split('（')[0]}</small>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              }
+            </tbody>
+          </table>
+        </div>
+        <p><small>小屏幕上可左右滑动表格，品牌一列会固定在左侧。各行的「官网」是推广链接，你通过它注册购买时本站可能获得佣金，你支付的价格不会因此增加。优惠码的折扣与适用范围见<a href="/youhuima/">机场 VPN 优惠码汇总</a>。</small></p>
+      </section>
+
+      <section id="xuqiu">
+        <h2>按需求查找</h2>
+        <p>下面每一类都对应一个专题页。专题只按写明的口径筛选，不做主观取舍；文中提到的「最低」「最大」都是资料库字段的直接比较。</p>
+        {
+          needs.map((nd) => (
+            <>
+              <h3>{nd.h}</h3>
+              <p>
+                {nd.body}
+                <a href={nd.url}>查看专题：{nd.topic.name}（{nd.count} 家）→</a>
+              </p>
+            </>
+          ))
+        }
+      </section>
+
+      <section id="shice">
+        <h2>哪些品牌有实测数据</h2>
+        <p>
+          参数表只能说明「卖什么」，不能说明「好不好用」。资料库里目前有 {latency.length} 家品牌附有节点延迟实测图：{
+            latency.map((a, i) => (
+              <>
+                {i > 0 && '、'}
+                <a href={`${airportUrl(a)}#cesu`}>{a.name}</a>（{a.latencyTests[0].window}，平均 {a.latencyTests[0].avg} ms）
+              </>
+            ))
+          }。另有 {otherTests.length} 家附有站长测速或品牌方提供的测速记录，{pending} 家标注为「待观察实测中」。
+        </p>
+        <p>
+          这些测试的时段和网络环境各不相同，不能直接横向比较，也不代表长期表现。完整数据、图表和读数说明见<a href="/cesu/">节点测速数据</a>。
+        </p>
+      </section>
+
+      <section id="qingdan">
+        <h2>付款前的检查清单</h2>
+        <ul>
+          <li>确认套餐的流量重置方式：按自然月、按购买日，还是不重置。</li>
+          <li>确认节点倍率：资料库里多数品牌标注全节点 1x，但仍应以官网说明为准。</li>
+          <li>确认设备数限制，以及订阅链接是否需要联系客服获取。</li>
+          <li>确认退款与试用政策——不少品牌注明不支持退款或没有免费试用。</li>
+          <li>只通过官网注册购买，不买来路不明的「共享账号」或转卖订阅。</li>
+          <li>新品牌、长周期、大金额，三者尽量不要同时出现。</li>
+        </ul>
+        <p>
+          每一条背后的原因，见<a href="/xuangou/vpn-tuijian-zenme-kan/">VPN 推荐怎么看</a>与<a href="/xuangou/jichang-paolu-fangpian/">机场跑路与防骗</a>。
+        </p>
+      </section>
+
+      <section id="faq">
+        <h2>VPN 推荐常见问题</h2>
+        <FaqList faqs={faqs} />
+      </section>
+    </div>
+  </article>
+</Layout>

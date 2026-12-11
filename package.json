@@ -1,0 +1,26 @@
+{
+  "name": "jichangjiasu-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "机场加速（jichangjiasu.blog）— VPN 网络知识、机场 VPN 品牌资料与网络性能数据的静态博客",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "audit": "node scripts/audit.mjs",
+    "verify": "astro check && astro build && node scripts/audit.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.5.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}

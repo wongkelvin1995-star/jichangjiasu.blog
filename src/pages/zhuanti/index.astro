@@ -1,0 +1,52 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { AIRPORT_COUNT, DATA_UPDATED } from '../../lib/airports.ts';
+import { collectionLd, itemListLd } from '../../lib/seo.ts';
+import { TOPICS, topicAirports, topicUrl } from '../../lib/topics.ts';
+
+const title = `机场 VPN 专题：按线路、价格、流量与用途筛选`;
+const description = `机场 VPN 专题汇总：IEPL / IPLC 专线、便宜机场、大流量、年付小包、不限时流量包、支持 Clash、AI 工具与流媒体等 ${TOPICS.length} 个专题，每个专题都写明筛选口径，数据取自 ${AIRPORT_COUNT} 家品牌资料库。`;
+---
+
+<Layout
+  title={title}
+  description={description}
+  section="zhuanti"
+  crumbs={[{ name: '专题', href: '/zhuanti/' }]}
+  jsonLd={[
+    collectionLd({ name: title, description, path: '/zhuanti/' }),
+    itemListLd(
+      '机场 VPN 专题',
+      TOPICS.map((t) => ({ name: t.title, href: topicUrl(t) })),
+    ),
+  ]}
+>
+  <section class="panel">
+    <h1 class="page-title">机场 VPN 专题</h1>
+    <ul class="meta">
+      <li><b>专题</b> {TOPICS.length} 个</li>
+      <li><b>资料核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+    </ul>
+    <p class="lead">
+      专题是从资料库里「切」出来的对照表：先写明一条筛选口径，再把满足口径的品牌和相关字段列在一起。进不进表只看口径，不掺主观取舍；表内顺序按写明的字段排列，不是推荐名次。
+    </p>
+    <ul class="post-list">
+      {
+        TOPICS.map((t) => (
+          <li>
+            <article>
+              <h2 style="font-size:18px;margin-bottom:4px">
+                <a href={topicUrl(t)}>{t.title}</a>
+              </h2>
+              <p>{t.intro[0]}</p>
+              <div class="post-meta">
+                <span>筛选口径：{t.criteria}</span>
+                <span>{topicAirports(t).length} 家品牌</span>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../consts.ts';
+import { AIRPORT_COUNT } from '../lib/airports.ts';
+
+const title = '推广声明：本站与品牌的商业关系说明';
+const description = `${SITE.name}的推广声明：本站与资料库收录的 ${AIRPORT_COUNT} 家机场 VPN 品牌存在推广合作关系，品牌官网链接为推广链接。本页说明佣金如何产生、是否影响内容，以及如何识别推广链接。`;
+---
+
+<Layout title={title} description={description} crumbs={[{ name: '推广声明', href: '/tuiguang-shengming/' }]}>
+  <article class="panel">
+    <h1 class="page-title">推广声明</h1>
+    <ul class="meta">
+      <li><b>生效</b> <time datetime={SITE.launched}>{SITE.launched}</time></li>
+    </ul>
+    <div class="prose">
+      <p class="lead">
+        简单说：本站资料库收录的品牌，都与本站存在推广合作关系。你通过本站的推广链接注册或购买时，本站可能获得佣金；你支付的价格不会因此增加。
+      </p>
+
+      <h2>哪些链接是推广链接</h2>
+      <ul>
+        <li>品牌资料页「资料速览」中的「前往官网」按钮，以及「基本信息」中的推广链接。</li>
+        <li>品牌卡片、优惠码汇总表中的「官网」链接。</li>
+      </ul>
+      <p>
+        这些链接旁边都有「推广」或「推广链接」标签，网页代码中使用 <code>rel="sponsored nofollow"</code> 属性向搜索引擎声明商业关系。知识文章、客户端教程和选购指南的正文不放推广链接。
+      </p>
+
+      <h2>推广关系意味着什么</h2>
+      <ul>
+        <li><strong>资料库的收录范围受推广关系影响。</strong>目前收录的 {AIRPORT_COUNT} 家品牌都是有推广合作的品牌，本站没有收录市场上的全部机场 VPN。看到「{AIRPORT_COUNT} 家对比」时，请理解它的范围是本站资料库，而不是整个市场。</li>
+        <li><strong>本站不做评分与排名。</strong>收录序号只表示进入资料库的先后；专题与对比表按写明的字段排序。</li>
+        <li><strong>资料内容按同一规则整理。</strong>不支持退款、没有试用、节点超时等不利信息同样列出，详见<a href="/bianji-zhunze/">编辑准则</a>。</li>
+      </ul>
+
+      <h2>给读者的建议</h2>
+      <ul>
+        <li>把本站当作资料和方法的来源，而不是购买指令。</li>
+        <li>首次购买任何品牌，先选月付或最小套餐，在自己的网络环境下试用。</li>
+        <li>价格、优惠码与政策以品牌官网结算页为准。</li>
+        <li>你完全可以不使用推广链接，直接搜索并访问品牌官网。</li>
+      </ul>
+
+      <h2>合规提示</h2>
+      <p>
+        本站内容仅供网络技术学习与资料参考。不同国家和地区对跨境网络服务有不同规定，请了解并遵守你所在地的法律法规，以及所访问服务的用户协议。
+      </p>
+    </div>
+  </article>
+</Layout>

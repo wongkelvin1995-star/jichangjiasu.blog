@@ -1,0 +1,143 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import FaqList from '../../components/FaqList.astro';
+import { SITE } from '../../consts.ts';
+import { airportUrl, AIRPORT_COUNT, DATA_UPDATED } from '../../lib/airports.ts';
+import { getArticles, articleUrl } from '../../lib/articles.ts';
+import { articleLd, faqLd, itemListLd } from '../../lib/seo.ts';
+import { TOPICS, topicAirports, topicUrl, type Topic } from '../../lib/topics.ts';
+
+export function getStaticPaths() {
+  return TOPICS.map((t) => ({ params: { topic: t.slug }, props: { t } }));
+}
+
+interface Props {
+  t: Topic;
+}
+const { t } = Astro.props;
+const list = topicAirports(t);
+const path = topicUrl(t);
+const all = await getArticles();
+const reading = t.articles.map((id) => all.find((a) => a.id === id)).filter((a) => a !== undefined);
+const others = TOPICS.filter((x) => x.slug !== t.slug);
+const modified = DATA_UPDATED > SITE.launched ? DATA_UPDATED : SITE.launched;
+---
+
+<Layout
+  title={t.title}
+  description={t.description}
+  section="zhuanti"
+  ogType="article"
+  published={SITE.launched}
+  modified={modified}
+  crumbs={[
+    { name: '专题', href: '/zhuanti/' },
+    { name: t.name, href: path },
+  ]}
+  jsonLd={[
+    articleLd({
+      headline: t.title,
+      description: t.description,
+      path,
+      datePublished: SITE.launched,
+      dateModified: modified,
+      section: '机场 VPN 专题',
+      keywords: t.keywords,
+    }),
+    itemListLd(
+      t.title,
+      list.map((a) => ({ name: a.name, href: airportUrl(a) })),
+    ),
+    faqLd(t.faq),
+  ]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">{t.title}</h1>
+      <ul class="meta">
+        <li><b>符合口径</b> {list.length} / {AIRPORT_COUNT} 家</li>
+        <li><b>资料核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+        <li><b>作者</b> {SITE.editor}</li>
+      </ul>
+      {t.intro.map((p) => <p class="lead">{p}</p>)}
+    </header>
+
+    <div class="prose">
+      <h2>筛选口径与对照表</h2>
+      <p class="notice">
+        <strong>筛选口径：</strong>{t.criteria}<br />
+        <strong>排列方式：</strong>{t.sortNote}本表不是排名，也不包含任何评分。
+      </p>
+      <div class="table-wrap">
+        <table class="wide-table">
+          <caption>{t.name}对照表（{list.length} 家，数据 {DATA_UPDATED} 核对）</caption>
+          <thead>
+            <tr>
+              <th scope="col">品牌</th>
+              {t.columns.map((c) => <th scope="col">{c.head}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              list.map((a) => (
+                <tr>
+                  <th scope="row"><a href={airportUrl(a)}>{a.name}</a></th>
+                  {t.columns.map((c) => <td class={c.num ? 'num' : undefined}>{c.cell(a)}</td>)}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p><small>点击品牌名查看完整资料（套餐、流量规则、客户端、优惠码与实测）。小屏幕上可左右滑动表格。</small></p>
+
+      <h2>阅读这张表时请注意</h2>
+      <ul>
+        {t.notes.map((n) => <li>{n}</li>)}
+        <li>表中标价未计优惠码，各品牌优惠码见<a href="/youhuima/">优惠码汇总</a>；实际价格以官网结算页为准。</li>
+      </ul>
+
+      <h2>{t.name}常见问题</h2>
+      <FaqList faqs={t.faq} />
+    </div>
+    <div style="margin-top:18px"><Disclosure links={false} /></div>
+  </article>
+
+  <section class="panel" aria-labelledby="read-h">
+    <div class="section-head">
+      <h2 id="read-h">相关文章</h2>
+    </div>
+    <ul class="link-grid">
+      {
+        reading.map((x) => (
+          <li>
+            <a href={articleUrl(x)}>
+              <strong>{x.data.title}</strong>
+              <span>{x.data.points[0]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="more-h">
+    <div class="section-head">
+      <h2 id="more-h">其他专题</h2>
+      <a href="/zhuanti/">全部专题 →</a>
+    </div>
+    <ul class="link-grid">
+      {
+        others.map((x) => (
+          <li>
+            <a href={topicUrl(x)}>
+              <strong>{x.name}（{topicAirports(x).length} 家）</strong>
+              <span>{x.criteria}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

@@ -1,0 +1,220 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LatencyFigure from '../../components/LatencyFigure.astro';
+import { airports, airportUrl, AIRPORT_COUNT, DATA_UPDATED } from '../../lib/airports.ts';
+import { collectionLd } from '../../lib/seo.ts';
+
+const latency = airports
+  .flatMap((a) => a.latencyTests.map((t) => ({ a, t })))
+  .sort((x, y) => x.t.startHour - y.t.startHour);
+const owner = airports.flatMap((a) => a.ownerSpeedTests.map((t) => ({ a, t })));
+const brand = airports.flatMap((a) => a.brandSpeedTests.map((t) => ({ a, t })));
+const pending = airports.filter((a) => a.testPending);
+
+// 小图共用同一横轴上限，方便读数；上限取所有地区平均延迟的最大值向上取整到 40 的倍数
+const maxAvg = Math.max(...latency.flatMap(({ t }) => t.regions.map((r) => r.avg ?? 0)));
+const maxMs = Math.ceil(maxAvg / 40) * 40;
+const MAIN = ['香港', '台湾', '日本', '新加坡', '美国'];
+
+const title = '机场 VPN 节点测速数据：延迟实测与测速记录';
+const description = `机场 VPN 节点测速数据汇总：${latency.length} 家品牌的节点延迟实测（含各地区平均延迟图表）、站长 IPCheck 测速记录与品牌方提供的 MiaoKo 测速，逐项标明测试时间、来源与读数限制。`;
+---
+
+<Layout
+  title={title}
+  description={description}
+  section="cesu"
+  crumbs={[{ name: '节点测速', href: '/cesu/' }]}
+  jsonLd={[collectionLd({ name: title, description, path: '/cesu/' })]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">机场 VPN 节点测速数据</h1>
+      <ul class="meta">
+        <li><b>资料核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+        <li><b>延迟实测</b> {latency.length} 家</li>
+        <li><b>站长测速</b> {owner.length} 条</li>
+        <li><b>品牌方测速</b> {brand.length} 家</li>
+      </ul>
+      <p class="lead">
+        这一页汇总资料库里全部的网络性能数据。数据分三类，可信程度和用途各不相同：节点延迟实测图、站长测速记录、品牌方提供的测速。每一类都注明了测试时间、测的是什么、数据从哪里来。
+      </p>
+    </header>
+
+    <nav class="toc" aria-label="本页目录">
+      <strong>本页目录</strong>
+      <ol>
+        <li><a href="#dufa">先看：这些数字能说明什么</a></li>
+        <li><a href="#yanchi">节点延迟实测（{latency.length} 家）</a></li>
+        <li><a href="#zhanzhang">站长测速记录（{owner.length} 条）</a></li>
+        <li><a href="#pinpai">品牌方提供的测速（{brand.length} 家）</a></li>
+        <li><a href="#daiguancha">尚无测速数据的品牌（{pending.length} 家）</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <section id="dufa">
+        <h2>先看：这些数字能说明什么</h2>
+        <ul>
+          <li><strong>延迟不等于速度。</strong>延迟（ms）反映响应快慢，影响网页打开和操作的跟手程度；视频清晰度和下载速度取决于带宽（Mbps）。延迟实测图没有测带宽。</li>
+          <li><strong>客户端显示的延迟不是端到端延迟。</strong>不同客户端的测量方法不同，读数只适合在同一张图内部比较。</li>
+          <li><strong>不同品牌不宜横向比较。</strong>各品牌的测试时段和网络环境不同：凌晨测的和晚高峰测的，本来就不在同一条起跑线上。</li>
+          <li><strong>单次测试不代表长期表现。</strong>这些都是某一天某一小时的记录，测试地点只注明「中国」，未注明省市与运营商。</li>
+        </ul>
+        <p>
+          读数方法的详细解释见<a href="/vpn-zhishi/yanchi-doudong-daikuan/">延迟、抖动、丢包与带宽</a>和<a href="/vpn-zhishi/wangaofeng-biansu/">晚高峰为什么变慢</a>。
+        </p>
+      </section>
+
+      <section id="yanchi">
+        <h2>节点延迟实测（{latency.length} 家）</h2>
+        <p>
+          数据来自站长提供的客户端节点测试截图，本站据图整理成表格。下表按测试时段从早到晚排列，不是排名。
+        </p>
+        <div class="table-wrap">
+          <table class="wide-table">
+            <caption>节点延迟实测汇总（北京时间，延迟单位 ms）</caption>
+            <thead>
+              <tr>
+                <th scope="col">品牌</th>
+                <th scope="col">测试日期</th>
+                <th scope="col">时段</th>
+                <th scope="col">节点</th>
+                <th scope="col">响应</th>
+                <th scope="col">超时</th>
+                <th scope="col">响应率</th>
+                <th scope="col">平均</th>
+                <th scope="col">最低</th>
+                <th scope="col">最高</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                latency.map(({ a, t }) => (
+                  <tr>
+                    <th scope="row"><a href={`${airportUrl(a)}#cesu`}>{a.name}</a></th>
+                    <td>{t.dateText}</td>
+                    <td class="num">{t.window}</td>
+                    <td class="num">{t.total}</td>
+                    <td class="num">{t.responded}</td>
+                    <td class="num">{t.timeouts}</td>
+                    <td class="num">{t.rate}%</td>
+                    <td class="num">{t.avg}</td>
+                    <td class="num">{t.min}</td>
+                    <td class="num">{t.max}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <h3>各地区平均延迟</h3>
+        <p>每张小图是一家品牌、一个时段；横轴统一为 0–{maxMs} ms，便于读数。把指针移到条形上可以看到该地区的最低、最高延迟与响应节点数。</p>
+        <div class="mini-grid">
+          {latency.map(({ a, t }) => <LatencyFigure name={a.name} test={t} maxMs={maxMs} compact as="h4" />)}
+        </div>
+
+        <h3>各家结论摘录</h3>
+        <ul>
+          {
+            latency.map(({ a, t }) => (
+              <li>
+                <strong><a href={`${airportUrl(a)}#cesu`}>{a.name}</a>：</strong>
+                {t.conclusion}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="zhanzhang">
+        <h2>站长测速记录（{owner.length} 条）</h2>
+        <p>
+          站长使用 IPCheck.ing（基于 Cloudflare 的测速）在单个节点上测得的带宽、延迟与抖动。每条记录只代表当时那一个节点，不代表该品牌全部节点。
+        </p>
+        <div class="table-wrap">
+          <table class="wide-table">
+            <caption>站长 IPCheck 测速记录</caption>
+            <thead>
+              <tr>
+                <th scope="col">品牌</th>
+                <th scope="col">测试时间</th>
+                <th scope="col">测试节点</th>
+                <th scope="col">下载 Mbps</th>
+                <th scope="col">上传 Mbps</th>
+                <th scope="col">延迟 ms</th>
+                <th scope="col">抖动 ms</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                owner.map(({ a, t }) => (
+                  <tr>
+                    <th scope="row"><a href={`${airportUrl(a)}#cesu`}>{a.name}</a></th>
+                    <td>{t.dateText}</td>
+                    <td>{t.node}</td>
+                    <td class="num">{t.down}</td>
+                    <td class="num">{t.up}</td>
+                    <td class="num">{t.latency}</td>
+                    <td class="num">{t.jitter}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p><small>部分品牌另有其他格式的站长测速与连通性记录，见对应品牌资料页的「节点测速与实测」一节。</small></p>
+      </section>
+
+      <section id="pinpai">
+        <h2>品牌方提供的测速（{brand.length} 家）</h2>
+        <p>
+          以下数据由品牌方提供，使用 MiaoKo 测速机器人在高带宽测试线路上测得，<strong>不是本站实测</strong>。测试线路带宽远高于一般家庭宽带，读数反映的是节点带宽上限，不代表日常使用速度。表中为主要地区的 TLS 延迟中位数，各地区速度中位数见品牌资料页。
+        </p>
+        <div class="table-wrap">
+          <table class="wide-table">
+            <caption>品牌方提供的 MiaoKo 测速：各地区 TLS 延迟中位数（ms）</caption>
+            <thead>
+              <tr>
+                <th scope="col">品牌</th>
+                <th scope="col">测试时间</th>
+                <th scope="col">节点数</th>
+                {MAIN.map((r) => <th scope="col">{r}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                brand.map(({ a, t }) => (
+                  <tr>
+                    <th scope="row"><a href={`${airportUrl(a)}#cesu`}>{a.name}</a></th>
+                    <td>{t.dateText}</td>
+                    <td class="num">{t.nodeTotal ?? '—'}</td>
+                    {MAIN.map((r) => <td class="num">{t.regions.find((x) => x.region === r)?.tlsMs ?? '—'}</td>)}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="daiguancha">
+        <h2>尚无测速数据的品牌（{pending.length} 家）</h2>
+        <p>
+          资料库共 {AIRPORT_COUNT} 家品牌，以下 {pending.length} 家在资料库中标注为「待观察实测中」，本站目前没有它们的延迟或测速记录，也不对其速度和稳定性做判断：
+        </p>
+        <p>
+          {
+            pending.map((a, i) => (
+              <>
+                {i > 0 && '、'}
+                <a href={airportUrl(a)}>{a.name}</a>
+              </>
+            ))
+          }。
+        </p>
+      </section>
+    </div>
+  </article>
+</Layout>

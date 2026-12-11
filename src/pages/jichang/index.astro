@@ -1,0 +1,142 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import { airports, airportUrl, AIRPORT_COUNT, DATA_UPDATED } from '../../lib/airports.ts';
+import { collectionLd, itemListLd } from '../../lib/seo.ts';
+import { TOPICS, topicUrl, topicAirports } from '../../lib/topics.ts';
+
+const title = `机场 VPN 品牌库：${AIRPORT_COUNT} 家机场 VPN 资料与价格`;
+const description = `机场 VPN 品牌库收录 ${AIRPORT_COUNT} 家机场 VPN 的真实资料：套餐价格、流量规则、线路与节点、客户端与订阅方式、优惠码及实测数据，全部于 ${DATA_UPDATED} 核对，可按线路、价格筛选。`;
+const iepl = airports.filter((a) => a.hasIEPL).length;
+const iplc = airports.filter((a) => a.hasIPLC).length;
+const tested = airports.filter((a) => a.latencyTests.length + a.ownerSpeedTests.length + a.brandSpeedTests.length > 0).length;
+---
+
+<Layout
+  title={title}
+  description={description}
+  section="jichang"
+  crumbs={[{ name: '机场 VPN 品牌库', href: '/jichang/' }]}
+  jsonLd={[
+    collectionLd({ name: title, description, path: '/jichang/' }),
+    itemListLd(
+      '机场 VPN 品牌库',
+      airports.map((a) => ({ name: a.name, href: airportUrl(a) })),
+    ),
+  ]}
+>
+  <section class="panel">
+    <h1 class="page-title">机场 VPN 品牌库</h1>
+    <ul class="meta">
+      <li><b>收录</b> {AIRPORT_COUNT} 家</li>
+      <li><b>资料核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+      <li><b>附测速数据</b> {tested} 家</li>
+    </ul>
+    <p class="lead">
+      这里是本站的机场 VPN 资料库。每个品牌一页，统一按十个小节整理：基本信息、线路与节点、套餐与价格、流量规则、设备与客户端、流媒体与
+      AI、优惠码、客服与防骗、购买流程、节点测速与实测。
+    </p>
+    <p>
+      资料库目前收录 {AIRPORT_COUNT} 家机场 VPN，其中 {iepl} 家的线路资料提到 IEPL 专线，{iplc} 家提到 IPLC 专线，{tested}
+      家附有延迟或测速数据。卡片右上角的 No. 是收录序号，只表示进入资料库的先后，不是排名；本站不给任何品牌打分。
+    </p>
+    <Disclosure />
+  </section>
+
+  <section class="panel" aria-labelledby="list-h">
+    <div class="section-head">
+      <h2 id="list-h">全部 {AIRPORT_COUNT} 家机场 VPN</h2>
+      <a href="/vpn-tuijian/">看参数对比表 →</a>
+    </div>
+
+    <form class="filters" id="filters" hidden>
+      <label>
+        线路
+        <select name="line">
+          <option value="">全部</option>
+          <option value="iepl">含 IEPL 专线</option>
+          <option value="iplc">含 IPLC 专线</option>
+        </select>
+      </label>
+      <label>
+        月付起价
+        <select name="price">
+          <option value="">不限</option>
+          <option value="20">¥20 及以下</option>
+          <option value="25">¥25 及以下</option>
+        </select>
+      </label>
+      <label>
+        排序
+        <select name="sort">
+          <option value="rank">收录顺序</option>
+          <option value="price">月付起价从低到高</option>
+          <option value="traffic">最高档流量从大到小</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="test" /> 只看有测速数据</label>
+      <output id="filter-count" aria-live="polite"></output>
+    </form>
+
+    <ul class="card-grid" id="airport-list">
+      {airports.map((a) => <li><AirportCard a={a} full /></li>)}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="topic-h">
+    <div class="section-head">
+      <h2 id="topic-h">按专题查看</h2>
+      <a href="/zhuanti/">全部专题 →</a>
+    </div>
+    <ul class="link-grid">
+      {
+        TOPICS.map((t) => (
+          <li>
+            <a href={topicUrl(t)}>
+              <strong>{t.name}（{topicAirports(t).length} 家）</strong>
+              <span>筛选口径：{t.criteria}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  // 渐进增强：没有脚本时显示全部卡片；有脚本时显示筛选条
+  const form = document.getElementById('filters') as HTMLFormElement | null;
+  const list = document.getElementById('airport-list');
+  const count = document.getElementById('filter-count');
+  if (form && list && count) {
+    form.hidden = false;
+    const items = Array.from(list.children) as HTMLElement[];
+    const card = (li: HTMLElement) => li.querySelector<HTMLElement>('[data-card]')!;
+    const num = (li: HTMLElement, key: string) => Number(card(li).dataset[key]);
+    const apply = () => {
+      const data = new FormData(form);
+      const line = String(data.get('line') ?? '');
+      const price = Number(data.get('price') ?? 0);
+      const sort = String(data.get('sort') ?? 'rank');
+      const test = data.get('test') !== null;
+      let shown = 0;
+      for (const li of items) {
+        const d = card(li).dataset;
+        const ok = (!line || d[line] === '1') && (!price || Number(d.price) <= price) && (!test || d.test === '1');
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      const sorted = [...items].sort((a, b) => {
+        if (sort === 'price') return num(a, 'price') - num(b, 'price') || num(a, 'rank') - num(b, 'rank');
+        if (sort === 'traffic') return num(b, 'traffic') - num(a, 'traffic') || num(a, 'rank') - num(b, 'rank');
+        return num(a, 'rank') - num(b, 'rank');
+      });
+      sorted.forEach((li) => list.appendChild(li));
+      count.textContent = `显示 ${shown} / ${items.length} 家`;
+    };
+    form.addEventListener('change', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  }
+</script>

@@ -1,0 +1,95 @@
+---
+import { CATEGORIES, CATEGORY_IDS } from '../consts.ts';
+import { airports, airportUrl, AIRPORT_COUNT, DATA_UPDATED, entryPrice, yuan } from '../lib/airports.ts';
+import { TOPICS, topicUrl, topicAirports } from '../lib/topics.ts';
+import { getArticles, articleUrl } from '../lib/articles.ts';
+
+const articles = await getArticles();
+const latest = articles.slice(0, 6);
+const counts = Object.fromEntries(CATEGORY_IDS.map((id) => [id, articles.filter((a) => a.data.category === id).length]));
+const tested = airports.filter((a) => a.latencyTests.length || a.ownerSpeedTests.length || a.brandSpeedTests.length).length;
+---
+
+<aside class="sidebar" aria-label="侧栏">
+  <section class="widget">
+    <h2>资料库概览</h2>
+    <div class="widget-body">
+      <div class="stat-row">
+        <div><b>{AIRPORT_COUNT}</b><span>机场 VPN 品牌</span></div>
+        <div><b>{tested}</b><span>附测速数据</span></div>
+        <div><b>{articles.length}</b><span>原创文章</span></div>
+      </div>
+      <p>品牌资料最近核对：<time datetime={DATA_UPDATED}>{DATA_UPDATED}</time>。价格与优惠以各品牌官网结算页为准。</p>
+      <p><a href="/jichang/">进入机场 VPN 品牌库 →</a></p>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>栏目导航</h2>
+    <div class="widget-body">
+      <ul>
+        <li><a href="/vpn-tuijian/">VPN 推荐与对比</a><span>{AIRPORT_COUNT} 家</span></li>
+        {
+          CATEGORY_IDS.map((id) => (
+            <li>
+              <a href={`/${id}/`}>{CATEGORIES[id].name}</a>
+              <span>{counts[id]} 篇</span>
+            </li>
+          ))
+        }
+        <li><a href="/cesu/">节点测速数据</a><span>{tested} 家</span></li>
+        <li><a href="/youhuima/">机场 VPN 优惠码</a><span>{airports.filter((a) => a.coupon).length} 个</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>热门专题</h2>
+    <div class="widget-body">
+      <ul>
+        {
+          TOPICS.map((t) => (
+            <li>
+              <a href={topicUrl(t)}>{t.name}</a>
+              <span>{topicAirports(t).length} 家</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>最新文章</h2>
+    <div class="widget-body">
+      <ul>
+        {latest.map((a) => <li><a href={articleUrl(a)}>{a.data.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>品牌速查</h2>
+    <div class="widget-body">
+      <ul>
+        {
+          airports.slice(0, 12).map((a) => (
+            <li>
+              <a href={airportUrl(a)}>{a.name}</a>
+              <span>月付 {yuan(entryPrice(a))} 起</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p style="margin-top:10px"><a href="/jichang/">查看全部 {AIRPORT_COUNT} 家 →</a></p>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>推广声明</h2>
+    <div class="widget-body">
+      <p>本站是第三方资料整理站点，不运营任何 VPN 或机场服务。品牌资料页中的官网链接为推广链接，你通过它注册购买时，本站可能获得佣金，你支付的价格不会因此增加。</p>
+      <p>本站不做评分与排名，收录顺序不代表优劣。<a href="/tuiguang-shengming/">完整声明</a> · <a href="/bianji-zhunze/">编辑准则</a></p>
+    </div>
+  </section>
+</aside>

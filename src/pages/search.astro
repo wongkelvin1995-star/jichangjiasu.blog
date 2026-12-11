@@ -1,0 +1,97 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../consts.ts';
+import { TOPICS, topicUrl } from '../lib/topics.ts';
+---
+
+<Layout
+  title="站内搜索"
+  description={`在${SITE.name}内搜索机场 VPN 品牌资料、VPN 知识文章、客户端教程与专题。`}
+  crumbs={[{ name: '站内搜索', href: '/search/' }]}
+  noindex
+>
+  <section class="panel">
+    <h1 class="page-title">站内搜索</h1>
+    <form class="search" action="/search/" method="get" role="search" style="max-width:none;margin-bottom:14px">
+      <label class="sr-only" for="q">搜索关键词</label>
+      <input id="q" type="search" name="q" placeholder="输入品牌名、关键词，例如：IEPL、Clash、优惠码" autocomplete="off" />
+      <button type="submit">搜索</button>
+    </form>
+    <p id="search-status" aria-live="polite">输入关键词后按回车搜索。搜索在浏览器本地完成。</p>
+    <ul class="result-list" id="search-results"></ul>
+    <noscript>
+      <p class="notice">站内搜索需要启用 JavaScript。你也可以直接从<a href="/jichang/">品牌库</a>、<a href="/zhuanti/">专题</a>和各文章栏目进入。</p>
+    </noscript>
+  </section>
+
+  <section class="panel" aria-labelledby="hot-h">
+    <div class="section-head">
+      <h2 id="hot-h">常用入口</h2>
+    </div>
+    <ul class="link-grid">
+      <li><a href="/vpn-tuijian/"><strong>VPN 推荐与参数对比</strong><span>全部品牌的关键参数对比表。</span></a></li>
+      <li><a href="/jichang/"><strong>机场 VPN 品牌库</strong><span>逐家核对的品牌资料。</span></a></li>
+      {TOPICS.slice(0, 4).map((t) => <li><a href={topicUrl(t)}><strong>专题：{t.name}</strong><span>{t.criteria}</span></a></li>)}
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  interface Entry {
+    u: string;
+    k: string;
+    t: string;
+    d: string;
+    w: string;
+  }
+  const input = document.getElementById('q') as HTMLInputElement | null;
+  const status = document.getElementById('search-status');
+  const results = document.getElementById('search-results');
+  const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+
+  if (input && status && results) {
+    input.value = q;
+    if (q) {
+      status.textContent = '正在搜索…';
+      fetch('/search.json')
+        .then((r) => r.json() as Promise<Entry[]>)
+        .then((index) => {
+          const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+          const scored = index
+            .map((e) => {
+              const title = e.t.toLowerCase();
+              const rest = `${e.d} ${e.w}`.toLowerCase();
+              let score = 0;
+              for (const term of terms) {
+                if (title.includes(term)) score += 3;
+                else if (rest.includes(term)) score += 1;
+                else return { e, score: 0 };
+              }
+              return { e, score };
+            })
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score);
+          status.textContent = scored.length ? `「${q}」找到 ${scored.length} 条结果` : `没有找到与「${q}」相关的内容，换个关键词试试。`;
+          for (const { e } of scored.slice(0, 50)) {
+            const li = document.createElement('li');
+            const kind = document.createElement('span');
+            kind.className = 'tag kind';
+            kind.textContent = e.k;
+            const a = document.createElement('a');
+            a.href = e.u;
+            a.textContent = e.t;
+            const p = document.createElement('p');
+            p.style.margin = '4px 0 0';
+            p.style.color = 'var(--ink-2)';
+            p.style.fontSize = '14.5px';
+            p.textContent = e.d;
+            li.append(kind, a, p);
+            results.appendChild(li);
+          }
+        })
+        .catch(() => {
+          status.textContent = '搜索索引加载失败，请稍后重试。';
+        });
+    }
+  }
+</script>

@@ -1,0 +1,105 @@
+---
+import { AFF_REL } from '../consts.ts';
+import { airportUrl, entryText, gb, lineShort, regionShort, sp, yuan, type Airport } from '../lib/airports.ts';
+
+interface Props {
+  a: Airport;
+  /** 卡片标题层级，默认 h3 */
+  as?: 'h2' | 'h3';
+  /** 展示完整的核心资料（首页与品牌库用）；默认只展示精简字段（相近品牌等位置用） */
+  full?: boolean;
+}
+const { a, as: H = 'h3', full = false } = Astro.props;
+const no = String(a.rank).padStart(2, '0');
+const hasTest = a.latencyTests.length + a.ownerSpeedTests.length + a.brandSpeedTests.length > 0;
+const line = `${lineShort(a)}${a.protocols.length > 0 ? ` · ${a.protocols.join(' / ')}` : ''}`;
+const mini = a.yearlyMini?.yearPrice !== undefined ? a.yearlyMini : undefined;
+
+// 完整卡片的资料行：只取资料库里有的字段，没有记录的行不显示
+const rows: [string, string][] = [];
+if (full) {
+  const add = (k: string, v: string | undefined) => {
+    if (v) rows.push([k, v]);
+  };
+  add('月付起价', entryText(a));
+  add('最高档流量', a.maxTrafficGB !== undefined ? `${gb(a.maxTrafficGB)}/月` : undefined);
+  add('年付小包', mini ? `${yuan(mini.yearPrice)}/年${mini.trafficText ? ` · ${mini.trafficText}` : ''}` : undefined);
+  add('线路', line);
+  add('节点', `${a.nodeCountText ?? '—'} 个 · ${regionShort(a)}`);
+  add('倍率', a.multiplier);
+  add('设备', a.devices);
+  add('流媒体', a.streaming);
+  add('AI 工具', a.aiTools);
+  add('支付', a.payment);
+  add('退款', a.refund);
+  add('试用', a.trial);
+}
+---
+
+<article
+  class:list={['acard', { full }]}
+  data-card
+  data-rank={a.rank}
+  data-price={a.entryPlan?.prices['月付'] ?? 9999}
+  data-traffic={a.maxTrafficGB ?? 0}
+  data-iepl={a.hasIEPL ? '1' : '0'}
+  data-iplc={a.hasIPLC ? '1' : '0'}
+  data-test={hasTest ? '1' : '0'}
+>
+  <div class="acard-head">
+    <span class="mono" aria-hidden="true">{a.name.slice(0, 1)}</span>
+    <H>
+      <a href={airportUrl(a)}>{a.name}</a>
+      {a.enName && <span class="acard-en">{a.enName}</span>}
+    </H>
+    <span class="acard-no" title="资料库收录序号，不代表排名">No.{no}</span>
+  </div>
+  {a.positioning && <p class="acard-pos">{a.positioning}</p>}
+  <dl>
+    {
+      full ? (
+        rows.map(([k, v]) => (
+          <>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </>
+        ))
+      ) : (
+        <>
+          <dt>月付起价</dt>
+          <dd>{entryText(a)}</dd>
+          <dt>线路</dt>
+          <dd>{line}</dd>
+          <dt>节点</dt>
+          <dd>{a.nodeCountText ?? '—'} 个 · {a.regions.length}{a.regionsOpen ? '+' : ''} 个地区</dd>
+        </>
+      )
+    }
+    {
+      a.coupon && (
+        <>
+          <dt>优惠码</dt>
+          <dd>
+            <code>{a.coupon}</code>
+            {a.discount && ` · ${a.discount.split('（')[0]}`}
+          </dd>
+        </>
+      )
+    }
+    {
+      !full && mini && (
+        <>
+          <dt>年付小包</dt>
+          <dd>{yuan(mini.yearPrice)}/年</dd>
+        </>
+      )
+    }
+  </dl>
+  <div class="acard-foot">
+    <a class="btn small" href={airportUrl(a)}>查看{sp(a.name)}资料</a>
+    <a class="btn small ghost" href={a.affUrl} rel={AFF_REL} target="_blank">
+      官网 <span class="tag aff">推广</span>
+    </a>
+    {hasTest && <span class="tag">有测速数据</span>}
+  </div>
+</article>

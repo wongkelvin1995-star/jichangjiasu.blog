@@ -1,0 +1,6 @@
+# 统一用 LF 换行，保证 Windows 本地与 Linux 构建环境拿到的文件一致
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.webp binary
+*.jpg binary

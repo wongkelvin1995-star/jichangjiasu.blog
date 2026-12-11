@@ -1,0 +1,64 @@
+---
+import { latencyChart } from '../lib/chart.ts';
+import { sp } from '../lib/airports.ts';
+import type { LatencyTest } from '../lib/parse.ts';
+
+interface Props {
+  name: string;
+  test: LatencyTest;
+  /** 多张小图并排时共用的横轴上限（ms） */
+  maxMs?: number;
+  compact?: boolean;
+  as?: 'h3' | 'h4' | 'p';
+}
+const { name, test, maxMs, compact = false, as: T = 'p' } = Astro.props;
+const title = `${sp(name)}各地区节点平均延迟（${test.window}）`;
+const label = `${title}：${test.regions
+  .map((r) => (r.avg === null ? `${r.region}无读数` : `${r.region} ${r.avg} 毫秒`))
+  .join('，')}`;
+const svg = latencyChart(test.regions, { label, maxMs, compact });
+---
+
+<figure class="chart-fig">
+  <T class="chart-title">{title}</T>
+  <Fragment set:html={svg} />
+  <figcaption>
+    {test.dateText} · 北京时间 {test.window} · {test.total} 个节点中 {test.responded} 个有响应（{test.rate}%），平均 {test.avg} ms。
+    读数为客户端显示的节点延迟，不含带宽；{test.source ? `数据来源：${test.source}。` : ''}各品牌测试时段不同，不宜横向比较。
+  </figcaption>
+</figure>
+
+<script>
+  // 条形图悬停 / 聚焦提示：一个全局浮层，跟随指针，键盘聚焦时贴在该行下方
+  const rows = document.querySelectorAll<SVGGElement>('.chart-row[data-tip]');
+  if (rows.length) {
+    const tip = document.createElement('div');
+    tip.className = 'tip';
+    tip.hidden = true;
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    const place = (x: number, y: number) => {
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      tip.style.left = `${Math.max(8, Math.min(x + 12, window.innerWidth - w - 8))}px`;
+      tip.style.top = `${y + h + 24 > window.innerHeight ? y - h - 10 : y + 14}px`;
+    };
+    rows.forEach((row) => {
+      // 原生 <title> 会与自定义提示重复，脚本可用时移除
+      row.querySelector('title')?.remove();
+      const show = () => {
+        tip.textContent = row.dataset.tip ?? '';
+        tip.hidden = false;
+      };
+      row.addEventListener('pointerenter', show);
+      row.addEventListener('pointermove', (e) => place(e.clientX, e.clientY));
+      row.addEventListener('pointerleave', () => (tip.hidden = true));
+      row.addEventListener('focus', () => {
+        show();
+        const r = row.getBoundingClientRect();
+        place(r.left + 40, r.bottom - 8);
+      });
+      row.addEventListener('blur', () => (tip.hidden = true));
+    });
+  }
+</script>

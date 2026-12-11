@@ -1,0 +1,232 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import LatencyFigure from '../../components/LatencyFigure.astro';
+import { AFF_REL } from '../../consts.ts';
+import { airports, airportUrl, faqFor, gb, relatedAirports, sp, topPlan, yuan, type Airport } from '../../lib/airports.ts';
+import { renderProfile, renderSection } from '../../lib/render.ts';
+import { articleLd, faqLd } from '../../lib/seo.ts';
+import { TOPICS, topicUrl } from '../../lib/topics.ts';
+import { getArticles, articleUrl } from '../../lib/articles.ts';
+import { findShot } from '../../lib/shots.ts';
+
+export function getStaticPaths() {
+  return airports.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+interface Props {
+  a: Airport;
+}
+const { a } = Astro.props;
+const n = sp(a.name);
+const no = String(a.rank).padStart(2, '0');
+const faqs = faqFor(a);
+const related = relatedAirports(a, 4);
+const inTopics = TOPICS.filter((t) => t.filter(a));
+const shot = await findShot(a.slug);
+const shotAlt =
+  a.sections
+    .find((s) => s.id === 'cesu')
+    ?.blocks.flatMap((b) => (b.type === 'p' && b.text.startsWith('图片说明：') ? [b.text.slice(5)] : []))[0] ??
+  `${a.name}节点实测截图`;
+
+const wanted = [
+  a.hasIEPL || a.hasIPLC ? 'iepl-iplc-zhuanxian' : 'jichang-vpn-shi-shenme',
+  a.latencyTests.length || a.ownerSpeedTests.length || a.brandSpeedTests.length ? 'yanchi-doudong-daikuan' : 'wangaofeng-biansu',
+  'clash-mihomo-rumen',
+  'yuefu-nianfu-zenme-xuan',
+  'jichang-paolu-fangpian',
+];
+const allArticles = await getArticles();
+const reading = wanted.map((id) => allArticles.find((x) => x.id === id)).filter((x) => x !== undefined);
+
+const hasProfile = a.profile.length > 0;
+const path = airportUrl(a);
+const top = topPlan(a);
+---
+
+<Layout
+  title={a.title}
+  description={a.description}
+  section="jichang"
+  ogType="article"
+  published={a.updated}
+  modified={a.updated}
+  crumbs={[
+    { name: '机场 VPN 品牌库', href: '/jichang/' },
+    { name: a.name, href: path },
+  ]}
+  jsonLd={[
+    articleLd({
+      headline: a.title,
+      description: a.description,
+      path,
+      datePublished: a.updated,
+      dateModified: a.updated,
+      section: '机场 VPN 品牌库',
+      keywords: [a.name, `${a.name}机场`, `${a.name}优惠码`, '机场 VPN', 'VPN 推荐'],
+    }),
+    ...(faqs.length ? [faqLd(faqs)] : []),
+  ]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">{a.title}</h1>
+      <ul class="meta">
+        <li><b>资料核实</b> {a.verifyNote}</li>
+        <li><b>更新日期</b> <time datetime={a.updated}>{a.updated}</time></li>
+        <li><b>收录序号</b> No.{no}（不代表排名）</li>
+      </ul>
+      {a.lead.map((p) => <p class="lead">{p}</p>)}
+    </header>
+
+    <section class="fact-card" aria-labelledby="facts-h">
+      <h2 id="facts-h">{n}资料速览</h2>
+      <dl class="fact-grid">
+        <div>
+          <dt>周期套餐月付起价</dt>
+          <dd>
+            <strong>{yuan(a.entryPlan?.prices['月付'])}</strong>
+            {a.entryPlan && ` ${a.entryPlan.name} · ${a.entryPlan.trafficText ?? ''}`}
+            {a.promoPlans.length > 0 && <small>（另有{a.promoPlans.map((p) => `${p.name} ${yuan(p.prices['月付'])}/月`).join('、')}）</small>}
+          </dd>
+        </div>
+        <div>
+          <dt>最高档每月流量</dt>
+          <dd>
+            <strong>{gb(a.maxTrafficGB)}</strong>
+            {top?.prices['月付'] !== undefined && ` ${top.name} · 月付 ${yuan(top.prices['月付'])}`}
+          </dd>
+        </div>
+        <div>
+          <dt>节点</dt>
+          <dd>{a.nodeCountText ?? '—'} 个 · {a.regions.join('、')}{a.regionsOpen ? ' 等' : ''}</dd>
+        </div>
+        <div>
+          <dt>线路类型</dt>
+          <dd>{a.lineType ?? '—'}</dd>
+        </div>
+        <div>
+          <dt>协议 / 倍率</dt>
+          <dd>{a.protocols.join('、') || '资料库未记录'}{a.multiplier ? ` · ${a.multiplier}` : ''}</dd>
+        </div>
+        <div>
+          <dt>设备数</dt>
+          <dd>{a.devices ?? '—'}</dd>
+        </div>
+        <div>
+          <dt>年付小包</dt>
+          <dd>
+            {
+              a.yearlyMini?.yearPrice !== undefined
+                ? `${a.yearlyMini.name} · ${a.yearlyMini.trafficText ?? ''} · ${yuan(a.yearlyMini.yearPrice)}/年`
+                : '资料库未记录'
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>优惠码</dt>
+          <dd>
+            {a.coupon ? <code>{a.coupon}</code> : '—'}
+            {a.discount && ` · ${a.discount}`}
+          </dd>
+        </div>
+      </dl>
+      <div class="cta">
+        <a class="btn" href={a.affUrl} rel={AFF_REL} target="_blank">
+          前往{n}官网 <span class="tag aff">推广链接</span>
+        </a>
+        <p>
+          这是推广链接：通过它注册购买，本站可能获得佣金，你支付的价格不变。价格与优惠以官网结算页为准，首次购买建议先选月付。
+        </p>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="本页目录">
+      <strong>本页目录</strong>
+      <ol class="two">
+        {hasProfile && <li><a href="#jianjie">{n}品牌简介</a></li>}
+        {a.sections.map((s) => <li><a href={`#${s.id}`}>{s.heading}</a></li>)}
+        {faqs.length > 0 && <li><a href="#faq">{n}常见问题</a></li>}
+      </ol>
+    </nav>
+
+    <div class="prose">
+      {
+        hasProfile && (
+          <section id="jianjie" aria-labelledby="jianjie-h">
+            <h2 id="jianjie-h">{n}品牌简介</h2>
+            <Fragment set:html={renderProfile(a)} />
+            <p class="notice">以上为品牌方对自身的介绍，本站只作整理，不代表本站的判断；速度与稳定性请以下方数据和你自己的试用为准。</p>
+          </section>
+        )
+      }
+      {
+        a.sections.map((sec) => (
+          <section id={sec.id} aria-labelledby={`${sec.id}-h`}>
+            <h2 id={`${sec.id}-h`}>
+              {sec.num}、{sec.heading}
+            </h2>
+            {sec.id === 'cesu' && a.latencyTests.map((t) => <LatencyFigure name={a.name} test={t} />)}
+            {sec.id === 'cesu' && shot && (
+              <figure class="shot">
+                <img src={shot.src} alt={shotAlt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+                <figcaption>{shotAlt}</figcaption>
+              </figure>
+            )}
+            <Fragment set:html={renderSection(sec, a)} />
+          </section>
+        ))
+      }
+      {
+        faqs.length > 0 && (
+          <section id="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">{n}常见问题</h2>
+            <FaqList faqs={faqs} />
+            <p class="notice">以上回答均整理自本页资料（{a.updated} 核对）。品牌方可能随时调整套餐与政策，请以官网和客服答复为准。</p>
+          </section>
+        )
+      }
+    </div>
+  </article>
+
+  <section class="panel" aria-labelledby="rel-h">
+    <div class="section-head">
+      <h2 id="rel-h">线路与价位相近的机场 VPN</h2>
+      <a href="/jichang/">全部品牌 →</a>
+    </div>
+    <ul class="card-grid">
+      {related.map((r) => <li><AirportCard a={r} /></li>)}
+    </ul>
+    <p style="margin:12px 0 0"><small>按「线路类别相同、月付起价接近」从资料库中选出，仅供对照，不代表推荐顺序。</small></p>
+  </section>
+
+  <section class="panel" aria-labelledby="read-h">
+    <div class="section-head">
+      <h2 id="read-h">延伸阅读</h2>
+    </div>
+    <ul class="link-grid">
+      {
+        reading.map((x) => (
+          <li>
+            <a href={articleUrl(x)}>
+              <strong>{x.data.title}</strong>
+              <span>{x.data.points[0]}</span>
+            </a>
+          </li>
+        ))
+      }
+      {
+        inTopics.slice(0, 5).map((t) => (
+          <li>
+            <a href={topicUrl(t)}>
+              <strong>专题：{t.name}</strong>
+              <span>{n}符合这个专题的筛选口径：{t.criteria}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

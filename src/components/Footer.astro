@@ -1,0 +1,63 @@
+---
+import { CATEGORIES, CATEGORY_IDS, SITE } from '../consts.ts';
+import { DATA_UPDATED } from '../lib/airports.ts';
+import { TOPICS, topicUrl } from '../lib/topics.ts';
+
+const year = SITE.launched.slice(0, 4);
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-cols">
+    <div class="footer-about">
+      <h2>{SITE.name}</h2>
+      <p>
+        {SITE.name}（{SITE.domain}）是独立的第三方科技博客，整理 VPN 网络知识、机场 VPN 品牌资料与网络性能数据。本站不运营任何 VPN
+        或机场服务，不做评分与排名。
+      </p>
+      <p>品牌资料最近核对：<time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></p>
+    </div>
+    <nav aria-label="资料与数据">
+      <h2>资料与数据</h2>
+      <ul>
+        <li><a href="/vpn-tuijian/">VPN 推荐与对比</a></li>
+        <li><a href="/jichang/">机场 VPN 品牌库</a></li>
+        <li><a href="/cesu/">节点测速数据</a></li>
+        <li><a href="/youhuima/">机场 VPN 优惠码</a></li>
+        <li><a href="/zhuanti/">全部专题</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="文章栏目">
+      <h2>文章栏目</h2>
+      <ul>
+        {CATEGORY_IDS.map((id) => <li><a href={`/${id}/`}>{CATEGORIES[id].name}</a></li>)}
+        <li><a href="/rss.xml">RSS 订阅</a></li>
+        <li><a href="/search/">站内搜索</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="热门专题">
+      <h2>热门专题</h2>
+      <ul>
+        {TOPICS.slice(0, 5).map((t) => <li><a href={topicUrl(t)}>{t.name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="关于本站">
+      <h2>关于本站</h2>
+      <ul>
+        <li><a href="/about/">关于我们</a></li>
+        <li><a href="/bianji-zhunze/">编辑准则</a></li>
+        <li><a href="/tuiguang-shengming/">推广声明</a></li>
+        <li><a href="/yinsi/">隐私说明</a></li>
+        <li><a href="/sitemap.xml">网站地图</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>
+      推广声明：品牌资料页中的官网链接为推广链接，本站可能因此获得佣金。品牌资料来自官网与站长核实数据，价格、套餐与优惠随时可能调整，请以官网结算页为准。
+    </p>
+    <p>
+      合规提示：本站内容仅供网络技术学习与资料参考，不构成任何使用建议。请遵守你所在国家和地区的法律法规，以及所访问服务的用户协议。
+    </p>
+    <p>© {year} {SITE.name} {SITE.domain}</p>
+  </div>
+</footer>

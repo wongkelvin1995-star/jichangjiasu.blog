@@ -1,0 +1,185 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import FaqList from '../../components/FaqList.astro';
+import { CATEGORIES, SITE } from '../../consts.ts';
+import { getArticles, articleUrl, fmtDate, modifiedOf, type Article } from '../../lib/articles.ts';
+import { articleLd, faqLd } from '../../lib/seo.ts';
+import { getTopic, topicAirports, topicUrl } from '../../lib/topics.ts';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map((entry) => ({
+    params: { category: entry.data.category, slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: Article;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const cat = CATEGORIES[d.category];
+const path = articleUrl(entry);
+const published = fmtDate(d.pubDate);
+const modified = fmtDate(modifiedOf(entry));
+const toc = headings.filter((h) => h.depth === 2);
+
+const all = await getArticles();
+const sameCat = all.filter((a) => a.data.category === d.category).sort((a, b) => a.data.order - b.data.order);
+const idx = sameCat.findIndex((a) => a.id === entry.id);
+const prev = sameCat[idx - 1];
+const next = sameCat[idx + 1];
+const more = all.filter((a) => a.id !== entry.id && a.data.category !== d.category).slice(0, 4);
+const topics = d.topics.map((slug) => getTopic(slug)).filter((t) => t !== undefined);
+if (topics.length !== d.topics.length) {
+  throw new Error(`文章 ${entry.id} 的 topics 里有不存在的专题 slug：${d.topics.join(', ')}`);
+}
+---
+
+<Layout
+  title={d.title}
+  description={d.description}
+  section={d.category}
+  ogType="article"
+  published={published}
+  modified={modified}
+  crumbs={[
+    { name: cat.name, href: `/${d.category}/` },
+    { name: d.title, href: path },
+  ]}
+  jsonLd={[
+    articleLd({
+      headline: d.title,
+      description: d.description,
+      path,
+      datePublished: published,
+      dateModified: modified,
+      section: cat.name,
+      keywords: d.keywords,
+    }),
+    ...(d.faq.length ? [faqLd(d.faq)] : []),
+  ]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">{d.title}</h1>
+      <ul class="meta">
+        <li><b>栏目</b> <a href={`/${d.category}/`}>{cat.name}</a></li>
+        <li><b>发布</b> <time datetime={published}>{published}</time></li>
+        <li><b>更新</b> <time datetime={modified}>{modified}</time></li>
+        <li><b>作者</b> {SITE.editor}</li>
+      </ul>
+      <p class="lead">{d.description}</p>
+    </header>
+
+    <aside class="points" aria-label="本文要点">
+      <strong>本文要点</strong>
+      <ul>
+        {d.points.map((p) => <li>{p}</li>)}
+      </ul>
+    </aside>
+
+    {
+      toc.length > 2 && (
+        <nav class="toc" aria-label="本文目录">
+          <strong>本文目录</strong>
+          <ol>
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+            {d.faq.length > 0 && (
+              <li>
+                <a href="#faq">常见问题</a>
+              </li>
+            )}
+          </ol>
+        </nav>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+      {
+        d.faq.length > 0 && (
+          <section id="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">常见问题</h2>
+            <FaqList faqs={d.faq} />
+          </section>
+        )
+      }
+    </div>
+
+    <p class="disclosure" role="note" style="margin-top:20px">
+      <strong>说明：</strong>本文是原创的技术与方法说明，不含推广链接，也不针对任何品牌给出评分。本站与资料库收录的品牌存在推广合作关系，详见<a href="/tuiguang-shengming/">推广声明</a>。请遵守所在地的法律法规。
+    </p>
+  </article>
+
+  {
+    (prev || next) && (
+      <nav class="panel" aria-label="同栏目文章">
+        <ul class="link-grid">
+          {prev && (
+            <li>
+              <a href={articleUrl(prev)} rel="prev">
+                <span>上一篇</span>
+                <strong>{prev.data.title}</strong>
+              </a>
+            </li>
+          )}
+          {next && (
+            <li>
+              <a href={articleUrl(next)} rel="next">
+                <span>下一篇</span>
+                <strong>{next.data.title}</strong>
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    topics.length > 0 && (
+      <section class="panel" aria-labelledby="topic-h">
+        <div class="section-head">
+          <h2 id="topic-h">相关专题与数据</h2>
+          <a href="/zhuanti/">全部专题 →</a>
+        </div>
+        <ul class="link-grid">
+          {topics.map((t) => (
+            <li>
+              <a href={topicUrl(t)}>
+                <strong>{t.name}（{topicAirports(t).length} 家）</strong>
+                <span>筛选口径：{t.criteria}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="panel" aria-labelledby="more-h">
+    <div class="section-head">
+      <h2 id="more-h">继续阅读</h2>
+    </div>
+    <ul class="link-grid">
+      {
+        more.map((x) => (
+          <li>
+            <a href={articleUrl(x)}>
+              <strong>{x.data.title}</strong>
+              <span>{CATEGORIES[x.data.category].name} · {x.data.points[0]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>

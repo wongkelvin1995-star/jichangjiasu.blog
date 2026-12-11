@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../consts.ts';
+import { AIRPORT_COUNT, DATA_UPDATED } from '../lib/airports.ts';
+import { organizationLd } from '../lib/seo.ts';
+
+const title = `关于${SITE.name}：我们是谁、做什么、不做什么`;
+const description = `${SITE.name}（${SITE.domain}）是独立的第三方 VPN 科技博客，整理 VPN 网络知识、${AIRPORT_COUNT} 家机场 VPN 品牌资料与网络性能数据。本页说明本站的定位、内容来源、更新方式与推广关系。`;
+const contact = import.meta.env.PUBLIC_CONTACT_EMAIL as string | undefined;
+---
+
+<Layout title={title} description={description} crumbs={[{ name: '关于我们', href: '/about/' }]} jsonLd={[organizationLd()]}>
+  <article class="panel">
+    <h1 class="page-title">关于{SITE.name}</h1>
+    <ul class="meta">
+      <li><b>网址</b> {SITE.domain}</li>
+      <li><b>上线</b> <time datetime={SITE.launched}>{SITE.launched}</time></li>
+    </ul>
+    <div class="prose">
+      <h2>本站是什么</h2>
+      <p>
+        {SITE.name}是一个中文科技博客，主题是 VPN 与机场 VPN 相关的网络知识。本站是第三方资料整理站点，<strong>不运营任何 VPN、机场或网络加速服务</strong>，也不出售账号、订阅或节点。
+      </p>
+      <p>站内内容分为三部分：</p>
+      <ul>
+        <li><a href="/vpn-zhishi/">VPN 知识</a>、<a href="/kehuduan/">客户端教程</a>与<a href="/xuangou/">选购指南</a>：原创的技术与方法文章，不依赖任何品牌。</li>
+        <li><a href="/jichang/">机场 VPN 品牌库</a>：目前收录 {AIRPORT_COUNT} 家品牌，每家一页，统一按十个小节整理。</li>
+        <li><a href="/cesu/">节点测速数据</a>：延迟实测与测速记录，逐项标明时间、来源与读数限制。</li>
+      </ul>
+
+      <h2>资料从哪里来</h2>
+      <p>
+        品牌资料来自各品牌官网的公开信息，以及站长对套餐价格、客户端和节点情况的核对。每个品牌页顶部都写明核对依据和日期，目前资料库的最近核对日期是 <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time>。
+      </p>
+      <p>
+        测速数据分为「站长实测」「站长提供的节点测试截图」和「品牌方提供的测速」三种来源，页面上会分别标注。本站没有条件对每一家品牌做长期、多地区、多运营商的独立测试，所以不把这些数据包装成排名。
+      </p>
+
+      <h2>本站不做什么</h2>
+      <ul>
+        <li>不给品牌打分，不发布「第一名」「最佳」之类的排名。</li>
+        <li>不编造评测、用户评价或测速结果；没有数据的地方写明「资料库未记录」或「待观察实测中」。</li>
+        <li>不隐藏推广关系：品牌官网链接是推广链接，页面上有明确标注。</li>
+        <li>不提供翻越法律限制的操作指导；请遵守你所在国家和地区的法律法规。</li>
+      </ul>
+
+      <h2>更新与更正</h2>
+      <p>
+        品牌资料不定期重新核对，核对后更新页面上的日期。品牌方随时可能调整价格和政策，如果你发现页面内容与官网不一致，请以官网为准。
+        {
+          contact ? (
+            <>
+              更正与反馈请发送到 <a href={`mailto:${contact}`}>{contact}</a>。
+            </>
+          ) : (
+            '本站会在确认后更正。'
+          )
+        }
+      </p>
+      <p>
+        延伸阅读：<a href="/bianji-zhunze/">编辑准则</a> · <a href="/tuiguang-shengming/">推广声明</a> · <a href="/yinsi/">隐私说明</a>
+      </p>
+    </div>
+  </article>
+</Layout>

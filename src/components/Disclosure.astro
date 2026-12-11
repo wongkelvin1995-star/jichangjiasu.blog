@@ -1,0 +1,15 @@
+---
+interface Props {
+  /** 页面里是否列出了品牌官网链接 */
+  links?: boolean;
+}
+const { links = true } = Astro.props;
+---
+
+<p class="disclosure" role="note">
+  <strong>推广声明：</strong>{
+    links
+      ? '本页的品牌官网链接为推广链接，你通过它注册购买时本站可能获得佣金，你支付的价格不会因此增加。'
+      : '本站与资料库收录的品牌存在推广合作关系，品牌资料页中的官网链接为推广链接。'
+  }本站不做评分与排名，收录序号不代表优劣。<a href="/tuiguang-shengming/">了解详情</a>
+</p>

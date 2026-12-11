@@ -1,0 +1,125 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Disclosure from '../../components/Disclosure.astro';
+import FaqList from '../../components/FaqList.astro';
+import { AFF_REL } from '../../consts.ts';
+import { airports, airportUrl, DATA_UPDATED, entryPrice, yuan } from '../../lib/airports.ts';
+import { collectionLd, faqLd } from '../../lib/seo.ts';
+
+const list = airports.filter((a) => a.coupon);
+const ym = DATA_UPDATED.slice(0, 7);
+const title = `机场 VPN 优惠码汇总：${list.length} 家品牌折扣码（${ym} 核对）`;
+const description = `机场 VPN 优惠码汇总：整理 ${list.length} 家机场 VPN 的优惠码、折扣力度、适用套餐与使用限制，${DATA_UPDATED} 核对。实付金额以各品牌官网结算页为准。`;
+
+const scope = (a: (typeof list)[number]) =>
+  [
+    a.couponApplies && `适用：${a.couponApplies}`,
+    a.couponExcludes && `不适用：${a.couponExcludes}`,
+    a.couponLimit && `限制：${a.couponLimit}`,
+  ]
+    .filter(Boolean)
+    .join('；') || '资料库未记录适用范围';
+
+const faqs = [
+  {
+    q: '机场 VPN 优惠码在哪里填？',
+    a: '在品牌官网选择套餐后进入结算页，页面上有优惠码（或优惠券）输入框。填入后先确认折扣已经生效、应付金额已经变化，再付款。',
+  },
+  {
+    q: '为什么填了优惠码没有折扣？',
+    a: '常见原因有三个：所选套餐不在适用范围内（年付小包、不限时流量包和定制线路通常不参加）；优惠码有使用次数或新用户限制；品牌方已调整或停用该优惠码。可以对照表中的适用范围，或联系品牌客服确认。',
+  },
+  {
+    q: '优惠码可以和长周期折扣叠加吗？',
+    a: '各品牌规则不同。资料库中只有个别品牌明确写了可以叠加，其余以结算页实际计算结果为准。',
+  },
+];
+---
+
+<Layout
+  title={title}
+  description={description}
+  section="youhuima"
+  crumbs={[{ name: '优惠码', href: '/youhuima/' }]}
+  jsonLd={[collectionLd({ name: title, description, path: '/youhuima/' }), faqLd(faqs)]}
+>
+  <article class="panel">
+    <header>
+      <h1 class="page-title">机场 VPN 优惠码汇总</h1>
+      <ul class="meta">
+        <li><b>资料核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
+        <li><b>收录</b> {list.length} 家品牌</li>
+      </ul>
+      <p class="lead">
+        这张表把资料库里各家机场 VPN 的优惠码集中在一起，并保留了每个优惠码的适用套餐和限制条件。优惠码由品牌方发放，随时可能调整，实付金额请以官网结算页显示为准。
+      </p>
+    </header>
+    <Disclosure />
+
+    <div class="prose" style="margin-top:18px">
+      <h2>{list.length} 家机场 VPN 优惠码</h2>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <caption>机场 VPN 优惠码与适用范围（按资料库收录顺序）</caption>
+          <thead>
+            <tr>
+              <th scope="col">品牌 / 官网</th>
+              <th scope="col">优惠码</th>
+              <th scope="col">适用范围与限制</th>
+              <th scope="col">月付起价</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              list.map((a) => (
+                <tr>
+                  <th scope="row">
+                    <a class="cmp-name" href={`${airportUrl(a)}#youhuima`}>{a.name}</a>
+                    <a class="btn small ghost cmp-aff" href={a.affUrl} rel={AFF_REL} target="_blank" aria-label={`前往${a.name}官网（推广链接）`}>
+                      官网 <span class="tag aff">推广</span>
+                    </a>
+                  </th>
+                  <td class="num">
+                    <button class="btn small ghost copy" type="button" data-copy={a.coupon} title="点击复制优惠码">{a.coupon}</button>
+                    <small>{a.discount?.split('（')[0] ?? '折扣以结算页为准'}</small>
+                  </td>
+                  <td class="cmp-scope">{scope(a)}</td>
+                  <td class="num">
+                    <b>{yuan(entryPrice(a))}</b>/月
+                    <small>未折扣</small>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p><small>点击优惠码可复制，优惠码下方是折扣力度；显示「折扣以结算页为准」的品牌，资料库只记录了优惠码本身，没有记录折扣力度。小屏幕上可左右滑动表格，品牌一列会固定在左侧；各行的「官网」是推广链接。</small></p>
+
+      <h2>使用优惠码的三个提醒</h2>
+      <ol>
+        <li><strong>先看适用范围。</strong>多数优惠码只对周期套餐生效，年付小包、不限时流量包和定制线路常被排除在外。</li>
+        <li><strong>付款前核对金额。</strong>以结算页显示的应付金额为准；金额没有变化就说明优惠码没有生效。</li>
+        <li><strong>折扣不是选择理由。</strong>先确认线路、流量和退款政策适合自己，再考虑折扣。首次购买仍建议从月付开始。</li>
+      </ol>
+
+      <h2>优惠码常见问题</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </article>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制';
+      } catch {
+        btn.textContent = code;
+      }
+      setTimeout(() => (btn.textContent = code), 1400);
+    });
+  });
+</script>

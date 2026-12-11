@@ -1,0 +1,71 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../../consts.ts';
+import { getArticlesByCategory, articleUrl } from '../../lib/articles.ts';
+import { collectionLd, itemListLd } from '../../lib/seo.ts';
+
+export function getStaticPaths() {
+  return CATEGORY_IDS.map((category) => ({ params: { category } }));
+}
+
+const category = Astro.params.category as CategoryId;
+const cat = CATEGORIES[category];
+const articles = await getArticlesByCategory(category);
+const path = `/${category}/`;
+const others = CATEGORY_IDS.filter((id) => id !== category);
+---
+
+<Layout
+  title={cat.title}
+  description={cat.description}
+  section={category}
+  crumbs={[{ name: cat.name, href: path }]}
+  jsonLd={[
+    collectionLd({ name: cat.title, description: cat.description, path }),
+    itemListLd(
+      cat.name,
+      articles.map((a) => ({ name: a.data.title, href: articleUrl(a) })),
+    ),
+  ]}
+>
+  <section class="panel">
+    <h1 class="page-title">{cat.title}</h1>
+    <ul class="meta">
+      <li><b>栏目</b> {cat.name}</li>
+      <li><b>文章</b> {articles.length} 篇</li>
+    </ul>
+    <p class="lead">{cat.intro}</p>
+    <ArticleList articles={articles} as="h2" showCategory={false} />
+  </section>
+
+  <section class="panel" aria-labelledby="other-h">
+    <div class="section-head">
+      <h2 id="other-h">其他栏目与资料</h2>
+    </div>
+    <ul class="link-grid">
+      {
+        others.map((id) => (
+          <li>
+            <a href={`/${id}/`}>
+              <strong>{CATEGORIES[id].name}</strong>
+              <span>{CATEGORIES[id].intro.slice(0, 48)}…</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/jichang/">
+          <strong>机场 VPN 品牌库</strong>
+          <span>逐家核对的套餐价格、线路节点、客户端与优惠码资料。</span>
+        </a>
+      </li>
+      <li>
+        <a href="/cesu/">
+          <strong>节点测速数据</strong>
+          <span>标明测试时段与来源的延迟实测和测速记录。</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Layout>

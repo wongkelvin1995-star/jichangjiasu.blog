@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../consts.ts';
+---
+
+<Layout title="页面不存在（404）" description={`你访问的页面不存在或已移动。可以从${SITE.name}首页、品牌库或站内搜索继续浏览。`} noindex>
+  <section class="panel">
+    <h1 class="page-title">页面不存在</h1>
+    <p class="lead">你访问的网址没有对应的页面，可能是链接有误，或者页面已经移动。</p>
+    <ul class="link-grid">
+      <li><a href="/"><strong>返回首页</strong><span>最新文章、品牌资料与测速数据。</span></a></li>
+      <li><a href="/jichang/"><strong>机场 VPN 品牌库</strong><span>按品牌查看套餐、线路与优惠码。</span></a></li>
+      <li><a href="/vpn-tuijian/"><strong>VPN 推荐与参数对比</strong><span>全部品牌的关键参数对比表。</span></a></li>
+      <li><a href="/search/"><strong>站内搜索</strong><span>搜索品牌、文章与专题。</span></a></li>
+    </ul>
+  </section>
+</Layout>
