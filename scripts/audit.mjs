@@ -1,6 +1,6 @@
 // 全站自动化审计：对 dist/ 里的构建产物逐页检查。
 // 用法：npm run build && npm run audit      （或一步到位：npm run verify）
-// 覆盖：技术 SEO、移动端、内容原创性、关键词匹配、品牌资料真实性、Bing 抓取可访问性。
+// 覆盖：技术 SEO、移动端、内容原创性、关键词匹配与分工、品牌资料真实性、Bing 抓取可访问性、仓库首页 README。
 // 有 FAIL 时退出码为 1，可直接接入 CI。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -414,6 +414,31 @@ for (const p of indexable) {
   check(p.text.length >= 300, `${p.url} 无脚本时正文只有 ${p.text.length} 字`);
   const ext = [...p.html.matchAll(/<(?:script|link|img|iframe)\s[^>]*(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith(SITE));
   check(ext.length === 0, `${p.url} 加载了站外资源：${ext[0]}`);
+}
+
+/* ───────── 8. 仓库首页 README ───────── */
+
+group('仓库首页 README（与资料库和文章保持同步）');
+const { renderReadme } = await import('./make-readme.mjs');
+const readmeExpected = await renderReadme();
+const readmeFile = path.join(ROOT, 'README.md');
+const readmeActual = fs.existsSync(readmeFile) ? fs.readFileSync(readmeFile, 'utf8').replace(/\r\n/g, '\n') : '';
+check(readmeActual === readmeExpected, 'README.md 不是最新：资料库或文章有改动后需要运行 npm run readme');
+check(readmeActual.includes('推广声明') && readmeActual.includes('推广链接'), 'README.md 没有明示推广关系');
+check(!/(综合评分|推荐指数|★|⭐|排名第[一二三\d]|第一名的)/.test(readmeActual), 'README.md 出现评分 / 排名类措辞');
+for (const a of source.airports) {
+  check(readmeActual.includes(`](${a.affUrl})`), `README.md 缺少 ${a.listName} 的官网推广链接`);
+  check(readmeActual.includes(`${SITE}/jichang/${a.slug}/`), `README.md 缺少 ${a.listName} 的资料页链接`);
+  if (a.coupon) check(readmeActual.includes(`\`${a.coupon}\``), `README.md 缺少 ${a.listName} 的优惠码 ${a.coupon}`);
+}
+// README 里指向本站的链接必须都有对应页面
+for (const m of readmeActual.matchAll(/\]\((https:\/\/jichangjiasu\.blog[^)#\s]*)(#[^)\s]*)?\)/g)) {
+  const u = m[1].replace(SITE, '') || '/';
+  check(byUrl.has(u), `README.md 里的链接没有对应页面：${m[1]}`);
+}
+// README 里的站外链接只能是资料库里的推广链接
+for (const m of readmeActual.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
+  if (!m[1].startsWith(SITE)) check(affUrls.has(m[1]), `README.md 出现资料库之外的站外链接：${m[1]}`);
 }
 
 /* ───────── 报告 ───────── */

@@ -1,5 +1,6 @@
 // 品牌资料库的唯一入口。页面只从这里取数据，不直接碰源文件。
 import raw from '../data/airports.source.txt?raw';
+import { entryPrice, sp, yuan, type Faq } from './format.ts';
 import { parseSource, type Airport, type Plan } from './parse.ts';
 
 const data = parseSource(raw);
@@ -11,65 +12,8 @@ export const AIRPORT_COUNT = airports.length;
 const bySlug = new Map(airports.map((a) => [a.slug, a]));
 export const getAirport = (slug: string) => bySlug.get(slug);
 
-export const airportUrl = (a: Airport) => `/jichang/${a.slug}/`;
-
-/** ¥20 / ¥19.99：不补零、不四舍五入，保持与资料库一致 */
-export const yuan = (n: number | undefined) => (n === undefined ? '—' : `¥${n}`);
-
-/** 中英文混排时，品牌名以字母数字结尾则补一个空格 */
-export const sp = (name: string) => (/[A-Za-z0-9]$/.test(name) ? `${name} ` : name);
-
-/** 统一用 GB 显示，和资料库价格表保持一致（资料库里个别写作 1.8 TB 的档位显示为 1800 GB） */
-export const gb = (n: number | undefined) => (n === undefined ? '—' : `${n} GB`);
-
-export const entryPrice = (a: Airport) => a.entryPlan?.prices['月付'];
-
-export function entryText(a: Airport): string {
-  const e = a.entryPlan;
-  if (!e) return '—';
-  return `${yuan(e.prices['月付'])}/月${e.trafficText ? ` · ${e.trafficText.replace('/月', '')}` : ''}`;
-}
-
-export function lineLabel(a: Airport): string {
-  if (a.hasIEPL && a.hasIPLC) return 'IEPL / IPLC';
-  if (a.hasIEPL) return 'IEPL';
-  if (a.hasIPLC) return 'IPLC';
-  return '其他';
-}
-
-/**
- * 卡片与对照表里用的线路简述。只截取资料库原文，不改写含义：
- * 原文较短时原样返回；按档位 / 地区分列时如实说明；否则取第一个分句。
- */
-export function lineShort(a: Airport): string {
-  const t = a.lineType;
-  if (!t) return '—';
-  if (t.length <= 26) return t;
-  if (/^[^；]+：[^；]+；/.test(t)) return `因套餐档位或地区而异（含 ${lineLabel(a)} 专线）`;
-  return t.split(/[，；]/)[0];
-}
-
-/** 周期套餐里每月流量最高的一档（与 maxTrafficGB 对应） */
-export function topPlan(a: Airport): Plan | undefined {
-  return a.planGroups
-    .find((g) => g.kind === 'cycle')
-    ?.plans.filter((p) => p.trafficGB !== undefined)
-    .sort((x, y) => y.trafficGB! - x.trafficGB!)[0];
-}
-
-/** 卡片里用的节点地区简述：地区不多时全部列出，否则列前五个并给出总数。只用资料库里的地区名。 */
-export function regionShort(a: Airport): string {
-  const n = a.regions.length;
-  if (!n) return '—';
-  if (n <= 7 && !a.regionsOpen) return a.regions.join('、');
-  return `${a.regions.slice(0, 5).join('、')} 等 ${n}${a.regionsOpen ? '+' : ''} 个地区`;
-}
-
-export function planPriceText(p: Plan): string {
-  if (p.prices['年付'] !== undefined && p.prices['月付'] === undefined) return `${yuan(p.prices['年付'])}/年`;
-  if (p.prices['月付'] !== undefined) return `${yuan(p.prices['月付'])}/月`;
-  return p.detail;
-}
+// 格式化函数放在 format.ts（纯函数，脚本也能直接引用），这里原样转出，页面仍然只从本文件取用
+export * from './format.ts';
 
 /** 相近品牌：同线路类别优先，再按月付起价接近程度排序。只用资料库字段，不涉及任何评分。 */
 export function relatedAirports(a: Airport, n = 4): Airport[] {
@@ -84,11 +28,6 @@ export function relatedAirports(a: Airport, n = 4): Airport[] {
     .sort((x, y) => y.score - x.score || x.b.rank - y.b.rank)
     .slice(0, n)
     .map((x) => x.b);
-}
-
-export interface Faq {
-  q: string;
-  a: string;
 }
 
 /** 品牌页常见问题：每个答案都只是把资料库里的字段换成一句完整的话。 */
