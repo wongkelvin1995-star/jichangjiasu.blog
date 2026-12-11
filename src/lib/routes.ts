@@ -29,7 +29,7 @@ export async function getRoutes(): Promise<Route[]> {
       path: '/vpn-tuijian/',
       lastmod: dataDate,
       kind: '页面',
-      title: `VPN 推荐：${AIRPORT_COUNT} 家机场 VPN 参数对比与选择方法`,
+      title: `VPN 推荐与机场 VPN 推荐：${AIRPORT_COUNT} 家参数对比与选择方法`,
       description: '月付起价、流量、节点、线路与优惠码的对比表，以及按需求查找的入口。',
       keywords: 'VPN 推荐 机场 VPN 推荐 VPN 机场推荐 对比',
     },

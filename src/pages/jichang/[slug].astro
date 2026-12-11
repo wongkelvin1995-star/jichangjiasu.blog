@@ -65,7 +65,8 @@ const top = topPlan(a);
       datePublished: a.updated,
       dateModified: a.updated,
       section: '机场 VPN 品牌库',
-      keywords: [a.name, `${a.name}机场`, `${a.name}优惠码`, '机场 VPN', 'VPN 推荐'],
+      // 品牌页只声明带品牌名的词；「机场 VPN」「VPN 推荐」这类通用词归首页和 VPN 推荐页，品牌页不去抢
+      keywords: [a.name, `${a.name}机场`, `${a.name}机场测评`, `${a.name}优惠码`, `${a.name}套餐价格`],
     }),
     ...(faqs.length ? [faqLd(faqs)] : []),
   ]}

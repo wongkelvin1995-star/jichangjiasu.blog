@@ -4,7 +4,7 @@ description: 机场 VPN 是什么？本文解释「机场」这个叫法的由�
 category: vpn-zhishi
 pubDate: 2026-12-11
 order: 2
-keywords: [机场 VPN, 机场是什么, VPN 机场, 机场和 VPN 的区别]
+keywords: [机场 VPN 是什么, 机场是什么, VPN 机场是什么, 机场和 VPN 的区别]
 points:
   - 「机场」是中文用户对多节点代理订阅服务的俗称，按流量计费，一份订阅包含多个地区的节点。
   - 看懂一家机场 VPN，只需要弄清五个词：节点、订阅、流量、倍率、线路。

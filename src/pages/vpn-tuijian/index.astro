@@ -8,8 +8,10 @@ import { getTopic, topicAirports, topicUrl } from '../../lib/topics.ts';
 import { AFF_REL, SITE } from '../../consts.ts';
 
 const year = DATA_UPDATED.slice(0, 4);
-const title = `VPN 推荐：${AIRPORT_COUNT} 家机场 VPN 参数对比与选择方法（${year}）`;
-const description = `VPN 推荐怎么看才不被排名误导？本页用同一张表对比 ${AIRPORT_COUNT} 家机场 VPN 的月付起价、流量、节点、线路与优惠码，并按预算、流量、线路、客户端等需求给出查找入口，数据于 ${DATA_UPDATED} 核对。`;
+// 「VPN 推荐」「机场 VPN 推荐」「VPN 机场推荐」三个词全站只由这一页承接，其他页面的标题不要再用（见 scripts/audit.mjs 的关键词分工检查）
+const h1 = `VPN 推荐与机场 VPN 推荐：${AIRPORT_COUNT} 家参数对比与选择方法`;
+const title = `${h1}（${year}）`;
+const description = `VPN 推荐、VPN 机场推荐怎么看才不被排名误导？本页用同一张表对比 ${AIRPORT_COUNT} 家机场 VPN 的月付起价、流量、节点、线路与优惠码，并按预算、流量、线路、客户端等需求给出查找入口，数据于 ${DATA_UPDATED} 核对。`;
 
 const names = (list: Airport[], f: (a: Airport) => string) => list.map((a) => `${a.name}（${f(a)}）`).join('、');
 const cheapest = [...airports].filter((a) => entryPrice(a) !== undefined).sort((a, b) => entryPrice(a)! - entryPrice(b)! || a.rank - b.rank).slice(0, 3);
@@ -76,7 +78,7 @@ const faqs = [
       datePublished: SITE.launched,
       dateModified: DATA_UPDATED > SITE.launched ? DATA_UPDATED : SITE.launched,
       section: 'VPN 推荐',
-      keywords: ['VPN 推荐', '机场 VPN 推荐', 'VPN 机场推荐', '机场 VPN', 'VPN'],
+      keywords: ['VPN 推荐', '机场 VPN 推荐', 'VPN 机场推荐', '机场 VPN 对比'],
     }),
     itemListLd(
       `${AIRPORT_COUNT} 家机场 VPN 参数对比`,
@@ -87,7 +89,7 @@ const faqs = [
 >
   <article class="panel">
     <header>
-      <h1 class="page-title">VPN 推荐：{AIRPORT_COUNT} 家机场 VPN 参数对比与选择方法</h1>
+      <h1 class="page-title">{h1}</h1>
       <ul class="meta">
         <li><b>数据核对</b> <time datetime={DATA_UPDATED}>{DATA_UPDATED}</time></li>
         <li><b>覆盖</b> {AIRPORT_COUNT} 家机场 VPN</li>
@@ -248,7 +250,7 @@ const faqs = [
           <li>新品牌、长周期、大金额，三者尽量不要同时出现。</li>
         </ul>
         <p>
-          每一条背后的原因，见<a href="/xuangou/vpn-tuijian-zenme-kan/">VPN 推荐怎么看</a>与<a href="/xuangou/jichang-paolu-fangpian/">机场跑路与防骗</a>。
+          每一条背后的原因，见<a href="/xuangou/jichang-vpn-zenme-xuan/">机场 VPN 怎么选</a>与<a href="/xuangou/jichang-paolu-fangpian/">机场跑路与防骗</a>。
         </p>
       </section>
 

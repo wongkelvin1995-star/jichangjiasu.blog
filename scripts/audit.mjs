@@ -244,6 +244,110 @@ for (const p of indexable) {
   }
 }
 
+/* ───────── 5b. 关键词分工（防止页面互相抢词） ───────── */
+
+group('关键词分工（一个词只由一个页面承接，页面之间不抢词）');
+const SITE_SUFFIX = ' - 机场加速';
+const bareTitle = (p) => (p.url === '/' ? p.title : p.title.replace(SITE_SUFFIX, ''));
+const h1Of = (p) => p.headings.find((h) => h.level === 1)?.text ?? '';
+// 关键词 → 唯一承接页。allow 是因为词与词之间的包含关系而必然带上该词的页面。
+// 新增页面或改标题时，如果想用这里的词，应该改去加强承接页，而不是另起一页。
+const KEYWORD_OWNERS = [
+  { kw: 'VPN 推荐', owner: '/vpn-tuijian/' },
+  { kw: '机场 VPN 推荐', owner: '/vpn-tuijian/' },
+  { kw: 'VPN 机场推荐', owner: '/vpn-tuijian/' },
+  { kw: 'VPN 加速器', owner: '/xuangou/vpn-jiasuqi-jichang-zijian/' },
+  { kw: 'VPN 是什么', owner: '/vpn-zhishi/vpn-shi-shenme/', allow: ['/vpn-zhishi/jichang-vpn-shi-shenme/'] },
+  { kw: '机场 VPN 是什么', owner: '/vpn-zhishi/jichang-vpn-shi-shenme/' },
+  { kw: '机场 VPN 品牌库', owner: '/jichang/' },
+  { kw: '优惠码', owner: '/youhuima/' },
+];
+const ownerOf = new Map(KEYWORD_OWNERS.map((k) => [k.kw, k]));
+
+// 1) 标题与 H1：这些词只能出现在承接页
+for (const { kw, owner, allow = [] } of KEYWORD_OWNERS) {
+  const ownerPage = byUrl.get(owner);
+  check(!!ownerPage && (bareTitle(ownerPage).includes(kw) || h1Of(ownerPage).includes(kw) || ownerPage.description.includes(kw)), `「${kw}」的承接页 ${owner} 不存在，或标题 / H1 / 描述里没有这个词`);
+  for (const p of indexable) {
+    if (p.url === owner || allow.includes(p.url)) continue;
+    check(!bareTitle(p).includes(kw) && !h1Of(p).includes(kw), `${p.url} 的标题或 H1 含「${kw}」，会和承接页 ${owner} 抢词`);
+  }
+}
+// 「机场加速」是站名，只有首页的标题以它开头
+for (const p of indexable) if (p.url !== '/') check(!bareTitle(p).startsWith('机场加速'), `${p.url} 的标题以站名「机场加速」开头，会和首页抢词`);
+
+// 2) H2 / H3：其他页面的小标题不要再用这些词（文章列表里原样列出承接页标题的除外）
+for (const kw of ['VPN 推荐', '机场 VPN 推荐', 'VPN 机场推荐', 'VPN 加速器', '机场 VPN 是什么']) {
+  const { owner, allow = [] } = ownerOf.get(kw);
+  const ownerH1 = h1Of(byUrl.get(owner) ?? { headings: [] });
+  for (const p of indexable) {
+    if (p.url === owner || allow.includes(p.url)) continue;
+    const bad = p.headings.filter((h) => (h.level === 2 || h.level === 3) && h.text.includes(kw) && h.text !== ownerH1);
+    check(bad.length === 0, `${p.url} 的小标题「${bad[0]?.text.slice(0, 24)}」含「${kw}」，会和承接页 ${owner} 抢词`);
+  }
+}
+
+// 3) 品牌名：每个品牌名只出现在自己品牌页的标题 / H1 里，品牌名之间互不包含
+for (const a of source.airports) {
+  const own = `/jichang/${a.slug}/`;
+  const ownPage = byUrl.get(own);
+  check(!!ownPage && bareTitle(ownPage).includes(a.name) && h1Of(ownPage).includes(a.name), `${own} 的标题或 H1 里没有品牌名「${a.name}」`);
+  for (const p of indexable) {
+    if (p.url === own) continue;
+    check(!bareTitle(p).includes(a.name) && !h1Of(p).includes(a.name), `${p.url} 的标题或 H1 含品牌名「${a.name}」，会和品牌页 ${own} 抢词`);
+  }
+  for (const b of source.airports) {
+    if (a !== b) check(!b.name.includes(a.name), `品牌名「${a.name}」被「${b.name}」包含，搜索时两页会互相干扰`);
+  }
+}
+
+// 4) 标题主词（冒号前的部分）全站唯一
+const headOwner = new Map();
+for (const p of indexable) {
+  const head = bareTitle(p).split(/[：:]/)[0].trim();
+  check(!headOwner.has(head), `${p.url} 与 ${headOwner.get(head)} 的标题主词相同：「${head}」`);
+  headOwner.set(head, p.url);
+}
+
+// 5) 结构化数据里的 keywords：通用大词只归首页与承接页，品牌页、专题页、文章页不声明
+for (const p of indexable) {
+  for (const raw of p.jsonld) {
+    let items = [];
+    try {
+      items = String(JSON.parse(raw).keywords ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+    } catch {
+      /* 解析失败已在技术 SEO 一组里报过 */
+    }
+    for (const item of items) {
+      check(item !== 'VPN' && item !== '机场 VPN', `${p.url} 的结构化数据 keywords 里有通用大词「${item}」，这类词只归首页`);
+      const k = ownerOf.get(item);
+      if (k) check(p.url === k.owner || (k.allow ?? []).includes(p.url), `${p.url} 的结构化数据 keywords 里有「${item}」，这个词归 ${k.owner}`);
+    }
+  }
+}
+
+// 6) 内链锚文本：含这些词的站内链接必须指向承接页；同一段锚文本不应指向不同页面
+const anchorTargets = new Map();
+for (const p of indexable) {
+  for (const m of p.html.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const href = decode(m[1].match(/href="([^"]*)"/)?.[1] ?? '');
+    if (!href.startsWith('/') || href.startsWith('//')) continue; // 只看站内链接；页内锚点和外链不算
+    const text = strip(m[2]);
+    const target = href.split('#')[0];
+    if (!text) continue;
+    for (const kw of ['VPN 推荐', 'VPN 机场推荐', 'VPN 加速器', '机场 VPN 是什么', '机场 VPN 品牌库']) {
+      if (text.includes(kw)) check(target === ownerOf.get(kw).owner, `${p.url} 有锚文本「${text.slice(0, 24)}」含「${kw}」却指向 ${target}，应指向 ${ownerOf.get(kw).owner}`);
+    }
+    if (text.length >= 4 && text.length <= 30) {
+      if (!anchorTargets.has(text)) anchorTargets.set(text, new Set());
+      anchorTargets.get(text).add(target);
+    }
+  }
+}
+for (const [text, targets] of anchorTargets) {
+  check(targets.size === 1, `锚文本「${text}」同时指向 ${[...targets].join('、')}`, 'warn');
+}
+
 /* ───────── 6. 品牌资料真实性 ───────── */
 
 group('品牌资料真实性（页面内容与资料库逐项核对）');

@@ -61,6 +61,24 @@ topics: [iepl-zhuanxian]  # 文末关联的专题 slug
 
 正文从 `##` 开始写（H1 由模板输出）。专题定义在 `src/lib/topics.ts`，每个专题是一条写明的筛选口径加一张对照表。
 
+## 关键词分工（避免页面互相抢词）
+
+一个关键词只由一个页面承接，其他页面可以在正文里提到它并链接过去，但标题、H1、小标题不再使用。`npm run audit` 的「关键词分工」一组会逐页检查，违反时构建验收失败。
+
+| 关键词 | 承接页 |
+|---|---|
+| 机场加速、VPN、机场 VPN | 首页 `/` |
+| VPN 推荐、机场 VPN 推荐、VPN 机场推荐 | `/vpn-tuijian/` |
+| VPN 加速器 | `/xuangou/vpn-jiasuqi-jichang-zijian/` |
+| VPN 是什么 | `/vpn-zhishi/vpn-shi-shenme/` |
+| 机场 VPN 是什么 | `/vpn-zhishi/jichang-vpn-shi-shenme/` |
+| 机场 VPN 怎么选 | `/xuangou/jichang-vpn-zenme-xuan/` |
+| 机场 VPN 品牌库 | `/jichang/` |
+| 机场 VPN 优惠码 | `/youhuima/` |
+| 各品牌名（如「灵动云」） | 该品牌自己的 `/jichang/<slug>/` |
+
+写新文章或改标题前先对一下这张表：想用表里的词，就去加强承接页，不要另起一页。要调整分工，改 `scripts/audit.mjs` 里的 `KEYWORD_OWNERS`。
+
 ## Bing 收录
 
 1. **验证站点**：在 [Bing Webmaster Tools](https://www.bing.com/webmasters) 添加站点，把验证码填进 `.env` 的 `PUBLIC_BING_SITE_VERIFICATION`（参考 `.env.example`），重新构建发布。

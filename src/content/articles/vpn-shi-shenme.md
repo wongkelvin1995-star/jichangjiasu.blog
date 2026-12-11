@@ -4,7 +4,7 @@ description: VPN 是什么？本文用通俗的方式讲清 VPN 的工作原理�
 category: vpn-zhishi
 pubDate: 2026-12-11
 order: 1
-keywords: [VPN, VPN 是什么, VPN 原理, 虚拟专用网络]
+keywords: [VPN 是什么, VPN 原理, VPN 协议, 虚拟专用网络]
 points:
   - VPN 在公共网络上建立一条加密隧道，对方网站看到的是 VPN 服务器的地址，而不是你的。
   - VPN 能保护传输过程、改变出口位置，但不等于匿名，也不会凭空让网速变快。
