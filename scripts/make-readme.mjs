@@ -39,7 +39,6 @@ export async function renderReadme() {
   const articles = readArticles(CATEGORY_IDS);
   const site = (p) => `${SITE.url}${p}`;
   const n = airports.length;
-  const nodes = (a) => `${a.nodeCountText ?? '—'} 个 · ${a.regions.length}${a.regionsOpen ? '+' : ''} 个地区`;
   const couponShort = (a) => (a.coupon ? `\`${a.coupon}\`${a.discount ? `（${a.discount.split('（')[0]}）` : ''}` : '—');
   const latency = airports.filter((a) => a.latencyTests.length).map((a) => ({ a, t: a.latencyTests[0] })).sort((x, y) => x.t.startHour - y.t.startHour);
   const pending = airports.filter((a) => a.testPending).length;
@@ -75,11 +74,12 @@ export async function renderReadme() {
     '',
     `价格为资料库 ${updated} 核对的标价，未计优惠码，实付金额以各品牌官网结算页为准。「月付起价」指常规周期套餐中最低的月付价格，不含限时、试用类小包。点击品牌名查看完整资料页。`,
     '',
-    '| 品牌 | 月付起价 | 最高档流量 | 线路 | 节点 | 优惠码 | 官网（推广链接） |',
-    '|---|---|---|---|---|---|---|',
+    // GitHub 的 README 区域较窄，表格只放 6 列；节点数量与地区在下方「各品牌核心资料」里
+    '| 品牌 | 月付起价 | 最高档流量 | 线路 | 优惠码 | 官网（推广链接） |',
+    '|---|---|---|---|---|---|',
     ...airports.map(
       (a) =>
-        `| [${cell(a.name)}](${site(F.airportUrl(a))}) | ${cell(F.entryText(a))} | ${a.maxTrafficGB !== undefined ? `${F.gb(a.maxTrafficGB)}/月` : '—'} | ${cell(F.lineShort(a))} | ${cell(nodes(a))} | ${couponShort(a)} | [前往官网](${a.affUrl}) |`,
+        `| [${cell(a.name)}](${site(F.airportUrl(a))}) | ${cell(F.entryText(a))} | ${a.maxTrafficGB !== undefined ? `${F.gb(a.maxTrafficGB)}/月` : '—'} | ${cell(F.lineShort(a))} | ${couponShort(a)} | [官网](${a.affUrl}) |`,
     ),
     '',
   );

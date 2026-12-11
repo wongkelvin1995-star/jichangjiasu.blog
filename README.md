@@ -22,42 +22,42 @@
 
 价格为资料库 2026-12-09 核对的标价，未计优惠码，实付金额以各品牌官网结算页为准。「月付起价」指常规周期套餐中最低的月付价格，不含限时、试用类小包。点击品牌名查看完整资料页。
 
-| 品牌 | 月付起价 | 最高档流量 | 线路 | 节点 | 优惠码 | 官网（推广链接） |
-|---|---|---|---|---|---|---|
-| [灵动云](https://jichangjiasu.blog/jichang/lingdongyun/) | ¥20/月 · 100 GB | 1500 GB/月 | IEPL 专线 + BGP 智能调度 | 60 个 · 5 个地区 | `ld888`（8 折） | [前往官网](https://varnexa.lingdongaff.com/#/?code=kvkETGFJ) |
-| [暮光加速](https://jichangjiasu.blog/jichang/muguangjiasu/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 智能路由 + IPLC 专线出口 | 60 个 · 5 个地区 | `mm88`（8 折） | [前往官网](https://varnexa.twilightaff.com/#/?code=8zm4oNsw) |
-| [微风网络](https://jichangjiasu.blog/jichang/weifengwangluo/) | ¥25/月 · 200 GB | 1200 GB/月 | 全 IPLC 专线 | 53 个 · 5 个地区 | `weifeng90`（9 折） | [前往官网](https://edp01.breezenetaff.com/#/?code=x2GbcDWz) |
-| [飞猫云](https://jichangjiasu.blog/jichang/feimaoyun/) | ¥25/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | 63 个 · 15+ 个地区 | `flycat888`（8 折） | [前往官网](https://flycat1.flycatvipaff.cc/#/?code=QUPeSWw3) |
-| [大佬云](https://jichangjiasu.blog/jichang/dalaoyun/) | ¥19.99/月 · 120 GB | 600 GB/月 | IEPL 专线 | 60 个 · 5 个地区 | `dly888`（7 折） | [前往官网](https://a01vipaff.dalaoyunaff.com/#/?code=9xplPtHj) |
-| [飞V](https://jichangjiasu.blog/jichang/flyv/) | ¥25/月 · 150 GB | 1800 GB/月 | 因套餐档位或地区而异（含 IEPL / IPLC 专线） | 60 个 · 5 个地区 | `fly20`（8 折） | [前往官网](https://varnexa.flyvaff.com/#/?code=l8EXSlJz) |
-| [浪网](https://jichangjiasu.blog/jichang/langwang/) | ¥30/月 · 150 GB | 2000 GB/月 | 企业级 IEPL 专线 + 三网优化 + 智能负载均衡 | 60 个 · 5 个地区 | `lw888`（8 折） | [前往官网](https://varnexa.wavenetaff.com/#/?code=FYTbyfNp) |
-| [隐形人](https://jichangjiasu.blog/jichang/yinxingren/) | ¥24/月 · 144 GB | 1600 GB/月 | 全节点 IEPL 专线 + BGP 智能优化 | 60 个 · 5 个地区 | `yxr888`（8 折） | [前往官网](https://varnexa.invisibleaff.com/#/?code=ZpUDThgK) |
-| [梯子云](https://jichangjiasu.blog/jichang/tiziyun/) | ¥25/月 · 125 GB | 1600 GB/月 | 因套餐档位或地区而异（含 IEPL 专线） | 60 个 · 5 个地区 | `tzy888`（8 折） | [前往官网](https://tiziy01.ladderaff.com/#/?code=LGBPYVFE) |
-| [无忧连接](https://jichangjiasu.blog/jichang/wuyoulianjie/) | ¥19/月 · 100 GB | 1000 GB/月 | IPLC 专线 | 50 个 · 5 个地区 | `wuyou666`（8 折） | [前往官网](https://wep01.worryfreeaff.com/#/?code=PQKobbDW) |
-| [Firefly](https://jichangjiasu.blog/jichang/firefly/) | ¥25/月 · 150 GB | 1000 GB/月 | IPLC 专线 | 49 个 · 5 个地区 | `firefly`（8 折） | [前往官网](https://vip02.fireflyaff.com/#/?code=xoDD1QBg) |
-| [全球云](https://jichangjiasu.blog/jichang/quanqiuyun/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 智能优化 + 专线出口 | 60 个 · 5 个地区 | `qq88`（8 折） | [前往官网](https://n3oplhjnm.quanqiugttt1.club/#/?code=BeEIuMLA) |
-| [唯兔云](https://jichangjiasu.blog/jichang/weituyun/) | ¥19.9/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | 65 个 · 7 个地区 | `rabbit`（9 折） | [前往官网](https://fast.v2yunvipaff.com/#/?code=5K47xDoS) |
-| [灵猫网络](https://jichangjiasu.blog/jichang/lingmaowangluo/) | ¥25/月 · 150 GB | 300 GB/月 | 全 IPLC 专线 | 50 个 · 5 个地区 | `lingmao`（8 折） | [前往官网](https://vip02.civetaff.com/#/?code=hYsychWj) |
-| [跨界云](https://jichangjiasu.blog/jichang/kuajieyun/) | ¥20/月 · 120 GB | 1800 GB/月 | IPLC 专线 | 50 个 · 5 个地区 | `kuajie`（8 折） | [前往官网](https://vip02.kuajieaff.com/#/?code=RRYaGiux) |
-| [闪跃](https://jichangjiasu.blog/jichang/shanyue/) | ¥24/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | 50 个 · 5 个地区 | `shanyue`（8 折） | [前往官网](https://vip02.flashleapaff.com/#/?code=lD8lLXqy) |
-| [Sogo云](https://jichangjiasu.blog/jichang/sogoyun/) | ¥25/月 · 150 GB | 1100 GB/月 | IEPL 专线 + 三网 BGP 优化 | 55 个 · 5 个地区 | `SOGO10000`（8 折） | [前往官网](https://wzjc.sogoyunaff.cc/#/?code=NVvbkIIM) |
-| [星岛梦](https://jichangjiasu.blog/jichang/xingdaomeng/) | ¥25/月 · 150 GB | 1000 GB/月 | IEPL / IPLC 专线 | 50+ 个 · 5 个地区 | `nmw888`（9 折） | [前往官网](https://vip05.xdmaffvip.com/#/?code=hwCvKvoe) |
-| [光速云](https://jichangjiasu.blog/jichang/guangsuyun/) | ¥25/月 · 168 GB | 938 GB/月 | 周期套餐与 147 永久套餐为全 IEPL 专线 | 60+ 个 · 12+ 个地区 | `AMM`（8 折） | [前往官网](https://eszqd.guangzssytt.cyou/#/?code=nnRRD56A) |
-| [U1S1（有一说一）](https://jichangjiasu.blog/jichang/u1s1/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 三网智能优化 + IEPL 专线出口 | 66 个 · 7 个地区 | `U1S1`（8 折） | [前往官网](https://pkdj7.vipaff.cc/#/?code=YChFoeTg) |
-| [极连云](https://jichangjiasu.blog/jichang/jilianyun/) | ¥18/月 · 100 GB | 1000 GB/月 | 全 IPLC 专线 | 50+ 个 · 12 个地区 | `JLY888`（8 折） | [前往官网](https://kdjhao.jlyvipaff.com/#/?code=Y3Wiil8j) |
-| [光年梯](https://jichangjiasu.blog/jichang/guangnianti/) | ¥18/月 · 110 GB | 900 GB/月 | IPLC / IEPL 专线，独享专线为 IEPL | 50+ 个 · 6 个地区 | `GN888` | [前往官网](https://ggmq.gntaff.com/#/?code=ntDL4Jt7) |
-| [宇宙云](https://jichangjiasu.blog/jichang/yuzhouyun/) | ¥25/月 · 160 GB | 1500 GB/月 | IEPL 专线 | 50+ 个 · 15+ 个地区 | `YUZHOU553`（8 折） | [前往官网](https://wzjc.yuzoucloud.cc/#/?code=5LyV2wPs) |
-| [二猫云](https://jichangjiasu.blog/jichang/ermaoyun/) | ¥20/月 · 130 GB | 850 GB/月 | IPLC / IEPL 专线 | 50+ 个 · 5 个地区 | `ermao888`（85 折） | [前往官网](https://waaa.2maoyunaff.cc/#/?code=eWzdVBUV) |
-| [一翻云](https://jichangjiasu.blog/jichang/yifanyun/) | ¥20/月 · 150 GB | 1200 GB/月 | 全 IEPL 专线 | 50+ 个 · 6 个地区 | `1FLYYUN`（9 折） | [前往官网](https://wzjc.1flyunaff.cc/#/?code=6kvuXWSh) |
-| [边缘节点](https://jichangjiasu.blog/jichang/bianyuanjiedian/) | ¥22/月 · 120 GB | 1000 GB/月 | 全 IPLC 专线 | 50+ 个 · 12+ 个地区 | `VA888` | [前往官网](https://work.edgenovaaff.cc/#/?code=nkZgzbw6) |
-| [可信云](https://jichangjiasu.blog/jichang/kexinyun/) | ¥15/月 · 60 GB | 1200 GB/月 | 全 IEPL 专线 | 60+ 个 · 6+ 个地区 | `kxy80` | [前往官网](https://work.kosingaff.com/#/?code=Ho0l8Dcm) |
-| [速界](https://jichangjiasu.blog/jichang/sujie/) | ¥25/月 · 130 GB | 1000 GB/月 | 全 IPLC 专线 | 50+ 个 · 15+ 个地区 | `sujie888`（8 折） | [前往官网](https://work.speedworldaff.cc/#/?code=sRNgp64F) |
-| [快狸](https://jichangjiasu.blog/jichang/kuaili/) | ¥15/月 · 50 GB | 1000 GB/月 | 全 IEPL 专线 | 50+ 个 · 12+ 个地区 | `kuaili996` | [前往官网](https://work.kuailicloud.cc/#/?code=Tmt2KQBn) |
-| [榴莲云](https://jichangjiasu.blog/jichang/liulianyun/) | ¥24/月 · 140 GB | 750 GB/月 | IEPL / IPLC 专线 | 60 个 · 5 个地区 | `ll88` | [前往官网](https://a01vipaff.liulianyunaff.com/#/?code=rGJnbvoc) |
-| [闪电云](https://jichangjiasu.blog/jichang/shandianyun/) | ¥19.9/月 · 100 GB | 500 GB/月 | IEPL / IPLC 专线 | 60 个 · 5 个地区 | `sd88` | [前往官网](https://a01vipaff.shandianshuaff.com/#/?code=SEVGoCjd) |
-| [环球云](https://jichangjiasu.blog/jichang/huanqiuyun/) | ¥12/月 · 70 GB | 600 GB/月 | IPLC 专线 | 60 个 · 5 个地区 | `HQ66` | [前往官网](https://a01vipaff.huanqiutiaff.com/#/?code=VC0t5blF) |
-| [神行云](https://jichangjiasu.blog/jichang/shenxingyun/) | ¥19.88/月 · 100 GB | 666 GB/月 | IPLC 专线 | 50+ 个 · 5 个地区 | `sx0077`（7 折） | [前往官网](https://a01vipaff.shenxingaff.com/#/?code=jPcNagIs) |
-| [云界云](https://jichangjiasu.blog/jichang/yunjieyun/) | ¥22/月 · 150 GB | 600 GB/月 | IPLC 专线 | 60 个 · 5 个地区 | `yjx888` | [前往官网](https://a01vipaff.yunjiexianaff.com/#/?code=s8G5Saqx) |
+| 品牌 | 月付起价 | 最高档流量 | 线路 | 优惠码 | 官网（推广链接） |
+|---|---|---|---|---|---|
+| [灵动云](https://jichangjiasu.blog/jichang/lingdongyun/) | ¥20/月 · 100 GB | 1500 GB/月 | IEPL 专线 + BGP 智能调度 | `ld888`（8 折） | [官网](https://varnexa.lingdongaff.com/#/?code=kvkETGFJ) |
+| [暮光加速](https://jichangjiasu.blog/jichang/muguangjiasu/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 智能路由 + IPLC 专线出口 | `mm88`（8 折） | [官网](https://varnexa.twilightaff.com/#/?code=8zm4oNsw) |
+| [微风网络](https://jichangjiasu.blog/jichang/weifengwangluo/) | ¥25/月 · 200 GB | 1200 GB/月 | 全 IPLC 专线 | `weifeng90`（9 折） | [官网](https://edp01.breezenetaff.com/#/?code=x2GbcDWz) |
+| [飞猫云](https://jichangjiasu.blog/jichang/feimaoyun/) | ¥25/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | `flycat888`（8 折） | [官网](https://flycat1.flycatvipaff.cc/#/?code=QUPeSWw3) |
+| [大佬云](https://jichangjiasu.blog/jichang/dalaoyun/) | ¥19.99/月 · 120 GB | 600 GB/月 | IEPL 专线 | `dly888`（7 折） | [官网](https://a01vipaff.dalaoyunaff.com/#/?code=9xplPtHj) |
+| [飞V](https://jichangjiasu.blog/jichang/flyv/) | ¥25/月 · 150 GB | 1800 GB/月 | 因套餐档位或地区而异（含 IEPL / IPLC 专线） | `fly20`（8 折） | [官网](https://varnexa.flyvaff.com/#/?code=l8EXSlJz) |
+| [浪网](https://jichangjiasu.blog/jichang/langwang/) | ¥30/月 · 150 GB | 2000 GB/月 | 企业级 IEPL 专线 + 三网优化 + 智能负载均衡 | `lw888`（8 折） | [官网](https://varnexa.wavenetaff.com/#/?code=FYTbyfNp) |
+| [隐形人](https://jichangjiasu.blog/jichang/yinxingren/) | ¥24/月 · 144 GB | 1600 GB/月 | 全节点 IEPL 专线 + BGP 智能优化 | `yxr888`（8 折） | [官网](https://varnexa.invisibleaff.com/#/?code=ZpUDThgK) |
+| [梯子云](https://jichangjiasu.blog/jichang/tiziyun/) | ¥25/月 · 125 GB | 1600 GB/月 | 因套餐档位或地区而异（含 IEPL 专线） | `tzy888`（8 折） | [官网](https://tiziy01.ladderaff.com/#/?code=LGBPYVFE) |
+| [无忧连接](https://jichangjiasu.blog/jichang/wuyoulianjie/) | ¥19/月 · 100 GB | 1000 GB/月 | IPLC 专线 | `wuyou666`（8 折） | [官网](https://wep01.worryfreeaff.com/#/?code=PQKobbDW) |
+| [Firefly](https://jichangjiasu.blog/jichang/firefly/) | ¥25/月 · 150 GB | 1000 GB/月 | IPLC 专线 | `firefly`（8 折） | [官网](https://vip02.fireflyaff.com/#/?code=xoDD1QBg) |
+| [全球云](https://jichangjiasu.blog/jichang/quanqiuyun/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 智能优化 + 专线出口 | `qq88`（8 折） | [官网](https://n3oplhjnm.quanqiugttt1.club/#/?code=BeEIuMLA) |
+| [唯兔云](https://jichangjiasu.blog/jichang/weituyun/) | ¥19.9/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | `rabbit`（9 折） | [官网](https://fast.v2yunvipaff.com/#/?code=5K47xDoS) |
+| [灵猫网络](https://jichangjiasu.blog/jichang/lingmaowangluo/) | ¥25/月 · 150 GB | 300 GB/月 | 全 IPLC 专线 | `lingmao`（8 折） | [官网](https://vip02.civetaff.com/#/?code=hYsychWj) |
+| [跨界云](https://jichangjiasu.blog/jichang/kuajieyun/) | ¥20/月 · 120 GB | 1800 GB/月 | IPLC 专线 | `kuajie`（8 折） | [官网](https://vip02.kuajieaff.com/#/?code=RRYaGiux) |
+| [闪跃](https://jichangjiasu.blog/jichang/shanyue/) | ¥24/月 · 150 GB | 1000 GB/月 | 全 IPLC 专线 | `shanyue`（8 折） | [官网](https://vip02.flashleapaff.com/#/?code=lD8lLXqy) |
+| [Sogo云](https://jichangjiasu.blog/jichang/sogoyun/) | ¥25/月 · 150 GB | 1100 GB/月 | IEPL 专线 + 三网 BGP 优化 | `SOGO10000`（8 折） | [官网](https://wzjc.sogoyunaff.cc/#/?code=NVvbkIIM) |
+| [星岛梦](https://jichangjiasu.blog/jichang/xingdaomeng/) | ¥25/月 · 150 GB | 1000 GB/月 | IEPL / IPLC 专线 | `nmw888`（9 折） | [官网](https://vip05.xdmaffvip.com/#/?code=hwCvKvoe) |
+| [光速云](https://jichangjiasu.blog/jichang/guangsuyun/) | ¥25/月 · 168 GB | 938 GB/月 | 周期套餐与 147 永久套餐为全 IEPL 专线 | `AMM`（8 折） | [官网](https://eszqd.guangzssytt.cyou/#/?code=nnRRD56A) |
+| [U1S1（有一说一）](https://jichangjiasu.blog/jichang/u1s1/) | ¥20/月 · 120 GB | 1500 GB/月 | BGP 三网智能优化 + IEPL 专线出口 | `U1S1`（8 折） | [官网](https://pkdj7.vipaff.cc/#/?code=YChFoeTg) |
+| [极连云](https://jichangjiasu.blog/jichang/jilianyun/) | ¥18/月 · 100 GB | 1000 GB/月 | 全 IPLC 专线 | `JLY888`（8 折） | [官网](https://kdjhao.jlyvipaff.com/#/?code=Y3Wiil8j) |
+| [光年梯](https://jichangjiasu.blog/jichang/guangnianti/) | ¥18/月 · 110 GB | 900 GB/月 | IPLC / IEPL 专线，独享专线为 IEPL | `GN888` | [官网](https://ggmq.gntaff.com/#/?code=ntDL4Jt7) |
+| [宇宙云](https://jichangjiasu.blog/jichang/yuzhouyun/) | ¥25/月 · 160 GB | 1500 GB/月 | IEPL 专线 | `YUZHOU553`（8 折） | [官网](https://wzjc.yuzoucloud.cc/#/?code=5LyV2wPs) |
+| [二猫云](https://jichangjiasu.blog/jichang/ermaoyun/) | ¥20/月 · 130 GB | 850 GB/月 | IPLC / IEPL 专线 | `ermao888`（85 折） | [官网](https://waaa.2maoyunaff.cc/#/?code=eWzdVBUV) |
+| [一翻云](https://jichangjiasu.blog/jichang/yifanyun/) | ¥20/月 · 150 GB | 1200 GB/月 | 全 IEPL 专线 | `1FLYYUN`（9 折） | [官网](https://wzjc.1flyunaff.cc/#/?code=6kvuXWSh) |
+| [边缘节点](https://jichangjiasu.blog/jichang/bianyuanjiedian/) | ¥22/月 · 120 GB | 1000 GB/月 | 全 IPLC 专线 | `VA888` | [官网](https://work.edgenovaaff.cc/#/?code=nkZgzbw6) |
+| [可信云](https://jichangjiasu.blog/jichang/kexinyun/) | ¥15/月 · 60 GB | 1200 GB/月 | 全 IEPL 专线 | `kxy80` | [官网](https://work.kosingaff.com/#/?code=Ho0l8Dcm) |
+| [速界](https://jichangjiasu.blog/jichang/sujie/) | ¥25/月 · 130 GB | 1000 GB/月 | 全 IPLC 专线 | `sujie888`（8 折） | [官网](https://work.speedworldaff.cc/#/?code=sRNgp64F) |
+| [快狸](https://jichangjiasu.blog/jichang/kuaili/) | ¥15/月 · 50 GB | 1000 GB/月 | 全 IEPL 专线 | `kuaili996` | [官网](https://work.kuailicloud.cc/#/?code=Tmt2KQBn) |
+| [榴莲云](https://jichangjiasu.blog/jichang/liulianyun/) | ¥24/月 · 140 GB | 750 GB/月 | IEPL / IPLC 专线 | `ll88` | [官网](https://a01vipaff.liulianyunaff.com/#/?code=rGJnbvoc) |
+| [闪电云](https://jichangjiasu.blog/jichang/shandianyun/) | ¥19.9/月 · 100 GB | 500 GB/月 | IEPL / IPLC 专线 | `sd88` | [官网](https://a01vipaff.shandianshuaff.com/#/?code=SEVGoCjd) |
+| [环球云](https://jichangjiasu.blog/jichang/huanqiuyun/) | ¥12/月 · 70 GB | 600 GB/月 | IPLC 专线 | `HQ66` | [官网](https://a01vipaff.huanqiutiaff.com/#/?code=VC0t5blF) |
+| [神行云](https://jichangjiasu.blog/jichang/shenxingyun/) | ¥19.88/月 · 100 GB | 666 GB/月 | IPLC 专线 | `sx0077`（7 折） | [官网](https://a01vipaff.shenxingaff.com/#/?code=jPcNagIs) |
+| [云界云](https://jichangjiasu.blog/jichang/yunjieyun/) | ¥22/月 · 150 GB | 600 GB/月 | IPLC 专线 | `yjx888` | [官网](https://a01vipaff.yunjiexianaff.com/#/?code=s8G5Saqx) |
 
 <a name="pinpai"></a>
 
